@@ -192,8 +192,8 @@ export default function PromptStudio({
   const [presetNameDraft, setPresetNameDraft] = useState("");
 
   // 모바일/노트북 접이식 카드 상태 & 범용 공모전 부스터 & 체크리스트 상태
-  const [coachCollapsed, setCoachCollapsed] = useState(false);
-  const [rubricCollapsed, setRubricCollapsed] = useState(false);
+  const [coachCollapsed, setCoachCollapsed] = useState(true);
+  const [rubricCollapsed, setRubricCollapsed] = useState(true);
   const [checkedRubricIds, setCheckedRubricIds] = useState<
     Record<string, boolean>
   >({});
@@ -272,7 +272,8 @@ export default function PromptStudio({
       }
 
       const savedWizard = window.localStorage.getItem(WIZARD_STORAGE_KEY);
-      if (savedWizard === "1") {
+      // 처음 온 사람은 쉬운 안내 마법사부터. 끈 적 있는 사람만 꺼진 상태 유지.
+      if (savedWizard !== "0") {
         setWizardMode(true);
       }
 
