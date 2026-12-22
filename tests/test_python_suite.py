@@ -72,8 +72,8 @@ class PythonEngineParityAndHelpTest(unittest.TestCase):
                 qt = QApplication.instance() or QApplication([])
                 win = gui_app.MainWindow()
 
-                # 기본 통합 캠페인 원샷 렌더링 확인
-                self.assertEqual(win.session.active_pack, "brand_campaign")
+                # 기본 카테고리 원샷 렌더링 확인
+                self.assertEqual(win.session.active_pack, core.load_catalog()["default_pack"])
                 self.assertIn("PART 1", win.prompt_tab.preview.toPlainText())
 
                 # 프리셋 적용 및 전 카테고리 주제 공유

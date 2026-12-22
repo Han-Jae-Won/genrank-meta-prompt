@@ -6,6 +6,7 @@
 - 목표 길이: {{duration}}
 - 숏폼 포맷: {{format}}
 - 첫 3초 후킹 전략: {{hook_style}}
+- 창의적 해석·독창성 장치: {{creative_twist}}
 - 영상 화풍·비주얼 톤: {{visual_tone}}
 - 대사·내레이션 방식: {{narration_style}}
 - 엔딩·바이럴 유도 장치: {{cta_ending}}
@@ -33,8 +34,9 @@
 
 ```
 ### SHOT {번호} — ({길이}s, {구간 역할})
-Format: 9:16 vertical
+Format: {배포 채널 비율에 맞춘 9:16 vertical 또는 16:9 / 2.39:1 widescreen}
 Shot: {샷 사이즈 및 앵글, 예: tight close-up, low angle}
+Keyframe Anchor (I2V 기준 이미지): {모핑·왜곡 방지를 위해 시작 프레임으로 쓸 정지 스틸 영문 1문장}
 Characters: {PART 2의 영문 Character DNA 원문 그대로 복사}
 Action: {눈에 보이는 구체적 물리 동작 1~2문장 (영문)}
 Setting: {장소, 조명, 색온도 (영문)}

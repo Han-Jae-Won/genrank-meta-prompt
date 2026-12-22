@@ -93,28 +93,28 @@ export function diagnoseContext(params: {
         : "이전 단계 결과 붙여넣기 필요";
 
   // 지금 해야 할 행동 (Next Best Action)
-  let nextActionTitle = "지금 [프롬프트 복사]를 눌러 Claude 또는 ChatGPT에 붙여넣으세요!";
+  let nextActionTitle = "지금 [AI 주문서 복사하기]를 눌러 ChatGPT나 Claude에 붙여넣으세요!";
   let nextActionDetail = packMeta.pasteGuide;
 
   if (isSplitterTab) {
     if (splitCount === 0) {
-      nextActionTitle = "Claude/ChatGPT가 출력한 전체 응답을 아래 입력칸에 붙여넣으세요";
+      nextActionTitle = "ChatGPT나 Claude에게서 받은 답변 전체를 아래 칸에 붙여넣으세요";
       nextActionDetail =
-        "`### SHOT 1`, `### TRACK 1`, `### OPTION 1`, `### TASK 1` 머리줄을 자동 인식해 하나씩 복사할 수 있게 쪼개 줍니다.";
+        "복잡한 답변에서 불필요한 설명은 빼고, 노래·장면별로 클릭 한 번에 복사할 수 있게 자동으로 조각내 드립니다.";
     } else {
-      nextActionTitle = `[복사하고 다음 항목으로] (또는 Enter)를 눌러 순서대로 붙여넣으세요 (총 ${splitCount}개 감지됨)`;
+      nextActionTitle = `[이 조각 복사하고 다음으로 →] (또는 Enter)를 눌러 순서대로 쓰세요 (총 ${splitCount}개 조각)`;
       nextActionDetail =
-        "`EDIT:`/`NOTE:` 메모는 자동 제외되며, 음악 `TRACK`은 Style/가사 개별 복사, 영상 `EDIT:`는 상단 `.srt` 자막 추출을 지원합니다.";
+        "사람만 읽는 편집 메모는 복사할 때 알아서 빠지며, 노래는 '노래 분위기(Style)'와 '가사(Lyrics)'를 따로 복사할 수 있습니다.";
     }
   } else if (missingInputs.length > 0) {
     nextActionTitle = `먼저 '${missingInputs[0].label}' 입력칸에 이전 단계 AI 답변을 붙여넣으세요`;
     nextActionDetail =
-      "이전 단계를 건너뛰고 한 번에 뽑고 싶다면 상단에서 [⚡ 원샷 프롬프트] 탭으로 전환하면 입력 없이 바로 생성됩니다.";
+      "복잡하게 단계를 나누지 않고 한 번에 뽑고 싶다면 위에서 [⚡ 한 번에 다 만들기] 탭을 누르세요.";
   } else if (!ideaFilled && easyMode) {
     nextActionTitle =
-      "추천 프리셋 버튼을 하나 고르거나, 만들고 싶은 내용을 한 줄 적어 보세요";
+      "위의 [클릭 한 번 예시 샘플] 버튼을 하나 누르거나, 만들고 싶은 내용을 한 줄 적어 보세요";
     nextActionDetail =
-      "비워 두고 바로 복사해도 AI가 추천 주제로 만들어 주지만, 핵심 상황 한 줄만 적으면 결과물이 훨씬 내 것처럼 나옵니다.";
+      "비워 두고 바로 복사해도 AI가 알아서 만들어 주지만, 원하는 분위기 한 줄만 적으면 훨씬 내 마음에 쏙 들게 나옵니다.";
   }
 
   // 현재 선택된 타깃 생성 AI 도구의 맞춤 플레이북 자동 추출
@@ -143,39 +143,39 @@ export function diagnoseContext(params: {
     const varSpec = manifest.variables.find((v) => v.id === primaryTextVarId);
     smartTips.push({
       level: "info",
-      title: `'${varSpec?.label ?? "주제"}' 칸에 구체적 상황 1줄을 추천해요`,
+      title: `'${varSpec?.label ?? "주제"}' 칸에 원하는 상황을 1줄 적어 보세요`,
       detail:
-        "상단 [추천 프리셋]을 클릭해 예시 문장이 어떻게 들어가는지 참고하면 가장 쉽습니다.",
+        "위쪽 [클릭 한 번 예시 샘플] 버튼을 눌러 예시 문장이 어떻게 들어가는지 구경하면 가장 쉽습니다.",
     });
   } else {
     smartTips.push({
       level: "ready",
-      title: "맞춤 주제와 클리셰 방지 규칙이 모두 결합되었습니다",
+      title: "내 주제와 '뻔한 기계 말투 금지 규칙'이 주문서에 잘 담겼습니다",
       detail:
-        "식상한 추상어 배제 및 타깃 도구 최적화 포맷이 프롬프트 본문에 자동 적용되어 있습니다.",
+        "어려운 영어 설정이나 전문가용 지시문은 주문서 안에 이미 자동으로 들어가 있으니 안심하고 복사하세요.",
     });
   }
 
   if (packMeta.id === "music_video" || packMeta.id === "shortform") {
     smartTips.push({
       level: "info",
-      title: "얼굴·화풍 고정(Character DNA) 및 자막 깨짐 방지 작동 중",
+      title: "장면이 바뀌어도 주인공 얼굴 유지 & 영상 속 글자 깨짐 방지 적용됨",
       detail:
-        "영문 DNA 블록이 모든 SHOT에 반복되며, 한글 자막은 `EDIT:` 메모로 분리되어 영상 속 글자 깨짐을 막습니다.",
+        "인물 외형 묘사가 모든 장면에 똑같이 들어가며, 한글 자막은 따로 분리해 영상 화면의 글자가 외계어처럼 깨지는 현상을 막아 줍니다.",
     });
   } else if (packMeta.id === "music") {
     smartTips.push({
       level: "info",
-      title: "가사 구조 태그([Verse]/[Chorus])와 영문 Style 태그가 분리 출력됩니다",
+      title: "노랫말(가사)과 노래 분위기 설정(영어)이 깔끔하게 나뉘어 나옵니다",
       detail:
-        "아티스트 실명 없이 장르·BPM·악기·보컬 질감 키워드만 압축해 저작권 필터와 음질 열화를 방지합니다.",
+        "가수 실명 대신 장르·빠르기·악기·목소리 느낌만 정확히 적어 저작권 오류 없이 깨끗한 음질로 작곡됩니다.",
     });
   } else if (packMeta.id === "naming" || packMeta.id === "slogan") {
     smartTips.push({
       level: "info",
-      title: "전화 발음 테스트 & 경쟁사 로고 치환 검증이 포함되어 있습니다",
+      title: "입으로 부르기 편한지 & 남들과 안 겹치는지 자동 점검합니다",
       detail:
-        "마음에 드는 이름이 나오면 [주제를 다른 카테고리로 복사] 기능으로 음악·숏폼 제작까지 바로 이어 가세요!",
+        "마음에 드는 이름·문구가 나오면 [이 주제를 7개 탭 전체에 동기화] 버튼으로 노래·영상 만들기까지 바로 이어 가세요!",
     });
   }
 

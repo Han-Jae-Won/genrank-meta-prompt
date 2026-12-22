@@ -7,10 +7,10 @@
       "name": "통합 브랜드·미디어 패키지",
       "shortName": "🌟 통합 올인원",
       "icon": "🌟",
-      "tagline": "네이밍 → 슬로건 → 테마 음악 → 숏폼/MV 영상을 하나의 세계관으로 한 번에 제작",
-      "pasteGuide": "1차: Claude/ChatGPT에 붙여넣어 통합 결과 생성 → 2차: 음악은 Suno/Udio, 영상 컷은 Veo/Kling/Runway에 붙여넣기",
+      "tagline": "이름 → 광고 문구 → 테마 노래 → 홍보 영상을 한 번에 이어서 제작",
+      "pasteGuide": "① 주문서를 복사해 ChatGPT/Claude에 붙여넣기 → ② 받은 답변을 [✂️ AI 답변 조각내기]에 넣어 Suno(노래)·Veo/Kling(영상)에 붙여넣기",
       "easyVariables": ["topic", "mood", "target_audience"],
-      "splitterLabel": "트랙 & 영상 컷 분할기 (TRACK / SHOT)",
+      "splitterLabel": "노래 & 영상 장면 조각내기",
       "presets": [
         {
           "id": "cafe_launch",
@@ -55,13 +55,13 @@
     },
     {
       "id": "shortform",
-      "name": "숏폼 영상 (쇼츠·릴스·틱톡)",
-      "shortName": "📱 숏폼",
+      "name": "숏폼 · AI 단편영상 (쇼츠·릴스·공모전 필름)",
+      "shortName": "📱 숏폼·영상",
       "icon": "📱",
-      "tagline": "첫 3초 이탈 방지 훅부터 초 단위 대본, AI 영상 컷별 프롬프트까지 완성",
-      "pasteGuide": "1차: Claude/ChatGPT에서 대본·컷 생성 → 2차: [분할 도우미]로 쪼개어 Veo/Kling/Runway/Sora에 컷별로 붙여넣기",
+      "tagline": "첫 3초 시선 고정 대본부터 어색함 없는 인물·배경 유지, 장면별 영상 주문서까지 완성",
+      "pasteGuide": "① 주문서를 복사해 ChatGPT/Claude에서 대본·장면 받기 → ② 받은 답변을 [✂️ AI 답변 조각내기]에 넣어 Veo/Kling에 장면별로 붙여넣기",
       "easyVariables": ["format", "duration", "idea"],
-      "splitterLabel": "숏폼 영상 컷 분할기 (### SHOT n)",
+      "splitterLabel": "숏폼 영상 장면별 조각내기",
       "presets": [
         {
           "id": "viral_story",
@@ -101,6 +101,21 @@
             "video_tool": "sora",
             "idea": "사람들이 매일 마시는 커피 타이밍 중 오히려 피로를 2배로 늘리는 최악의 시간대"
           }
+        },
+        {
+          "id": "cinematic_place_contest",
+          "label": "🎬 장소·계절 감성 AI 단편·공모전 필름",
+          "desc": "특정 장소·계절의 고유 매력과 참신한 시점 전환으로 여운을 남기는 시네마틱 영상",
+          "values": {
+            "platform_channel": "cinema_contest_16_9",
+            "duration": "60s",
+            "format": "cinematic_mood",
+            "hook_style": "visual_contrast",
+            "visual_tone": "realistic_cinema",
+            "narration_style": "no_voice_asmr",
+            "video_tool": "veo",
+            "idea": "회색 도심 소음이 꺼지며 물안개 피어오르는 새벽 강변과 눈 덮인 가로수길, 따뜻한 밤 모닥불의 온기로 이어지는 시네마틱 힐링 단편"
+          }
         }
       ]
     },
@@ -109,10 +124,10 @@
       "name": "뮤직비디오 (AI MV 연출)",
       "shortName": "🎬 뮤직비디오",
       "icon": "🎬",
-      "tagline": "곡의 가사·비트·감정선에 맞춘 아티스트 DNA 고정 및 시네마틱 컷 프롬프트",
-      "pasteGuide": "1차: Claude/ChatGPT에서 비주얼 바이블·컷 목록 생성 → 2차: [분할 도우미]에서 Veo/Kling/Runway/Sora로 컷별 복사",
+      "tagline": "노래 가사와 박자에 딱 맞춘 주인공 얼굴 고정 및 영화 같은 장면별 주문서",
+      "pasteGuide": "① 주문서를 복사해 ChatGPT/Claude에서 뮤비 장면 목록 받기 → ② 받은 답변을 [✂️ AI 답변 조각내기]에 넣어 Veo/Kling에 장면별로 붙여넣기",
       "easyVariables": ["music_source_mode", "visual_style", "mv_structure", "song_info"],
-      "splitterLabel": "뮤직비디오 컷 분할기 (### SHOT n)",
+      "splitterLabel": "뮤직비디오 장면별 조각내기",
       "presets": [
         {
           "id": "suno_song_sync_mv",
@@ -171,10 +186,10 @@
       "name": "음악·작곡 (Suno · Udio)",
       "shortName": "🎵 음악",
       "icon": "🎵",
-      "tagline": "[Verse][Chorus] 구조 태그 가사와 Suno/Udio 전용 영문 사운드 프롬프트 동시 생성",
-      "pasteGuide": "1차: Claude/ChatGPT에서 가사·Style 태그 생성 → 2차: Suno의 Lyrics 칸과 Style of Music 칸(또는 Udio)에 각각 붙여넣기",
+      "tagline": "절·후렴이 나뉜 노랫말과 Suno/Udio 노래 분위기 설정 문구를 한 번에 완성",
+      "pasteGuide": "① 주문서를 복사해 ChatGPT/Claude에서 가사·노래 분위기 받기 → ② 받은 답변을 [✂️ AI 답변 조각내기]에 넣어 Suno의 가사(Lyrics) 칸과 노래 분위기(Style) 칸에 붙여넣기",
       "easyVariables": ["genre", "vocal_type", "song_structure", "theme"],
-      "splitterLabel": "트랙별 프롬프트 분할기 (### TRACK n)",
+      "splitterLabel": "노래 분위기 & 가사 조각내기",
       "presets": [
         {
           "id": "viral_hook_song",
@@ -214,6 +229,21 @@
             "lyric_lang": "ko_only",
             "theme": "아침마다 메뉴 고민을 3초 만에 끝내주는 점심 추천 앱 시그니처 징글"
           }
+        },
+        {
+          "id": "cinematic_film_ost",
+          "label": "🎬 영화·영상 공모전용 시네마틱 피아노·현악 OST",
+          "desc": "단편영화·풍경 영상의 몰입도와 작품성을 끌어올리는 기승전결 사운드트랙",
+          "values": {
+            "music_tool": "suno",
+            "genre": "cinematic_orchestra",
+            "vocal_type": "instrumental",
+            "tempo_energy": "dramatic_build",
+            "song_structure": "mv_cinematic_arc",
+            "instrument_focus": "orchestra_strings",
+            "lyric_lang": "instrumental",
+            "theme": "고요한 새벽 안개 속 피아노 독주로 시작해 따뜻한 현악 오케스트라 클라이맥스와 긴 여운으로 마무리되는 감성 영화 OST"
+          }
         }
       ]
     },
@@ -222,10 +252,10 @@
       "name": "슬로건·카피라이팅",
       "shortName": "💬 슬로건",
       "icon": "💬",
-      "tagline": "'혁신·최고' 같은 식상한 AI 투를 싹 걷어낸, 한 번 들으면 안 잊히는 한 줄 슬로건",
-      "pasteGuide": "프롬프트를 복사해 Claude 또는 ChatGPT에 붙여넣으면 5가지 발상 축별 슬로건과 매체별 변주 카피가 생성됩니다",
+      "tagline": "'혁신·최고' 같은 뻔한 기계 말투를 싹 뺀, 한 번 들으면 안 잊히는 한 줄 광고 문구",
+      "pasteGuide": "주문서를 복사해 ChatGPT나 Claude에 붙여넣기만 하면 바로 쓸 수 있는 한 줄 광고 문구 여러 개가 완성됩니다! (따로 다른 곳에 넣을 필요 없음)",
       "easyVariables": ["purpose", "tone", "brand_context"],
-      "splitterLabel": "카피 패키지 분할기 (### OPTION n)",
+      "splitterLabel": "광고 문구 후보별 조각내기",
       "presets": [
         {
           "id": "brand_core_slogan",
@@ -270,10 +300,10 @@
       "name": "네이밍·브랜드명 개발",
       "shortName": "🏷️ 네이밍",
       "icon": "🏷️",
-      "tagline": "발음·기억성·영문 표기·검색 고유성·스토리까지 검증된 브랜드/서비스/채널 네이밍",
-      "pasteGuide": "프롬프트를 복사해 Claude 또는 ChatGPT에 붙여넣으면 5가지 네이밍 전략별 후보와 발음·상표 리스크 점검표가 생성됩니다",
+      "tagline": "부르기 쉽고 기억에 쏙 남는 가게 · 상품 · 앱 · 유튜브 채널 이름 짓기",
+      "pasteGuide": "주문서를 복사해 ChatGPT나 Claude에 붙여넣기만 하면 뜻풀이까지 적힌 이름 후보들이 바로 완성됩니다! (따로 다른 곳에 넣을 필요 없음)",
       "easyVariables": ["naming_target", "lang_style", "concept_desc"],
-      "splitterLabel": "네이밍 후보 카드 분할기 (### OPTION n)",
+      "splitterLabel": "이름 후보별 조각내기",
       "presets": [
         {
           "id": "app_saas_name",
@@ -315,13 +345,13 @@
     },
     {
       "id": "app_web",
-      "name": "App·Web 서비스 (100점 루브릭)",
+      "name": "App·Web 서비스 (100점 점검)",
       "shortName": "💻 App·Web",
       "icon": "💻",
-      "tagline": "GenRank 100점 심사 기준(독창성·데이터·확산·완성도·사용자) 기반 풀스택 기획·구현",
-      "pasteGuide": "Claude Code / Antigravity / Cursor 같은 코딩 에이전트나 Claude/ChatGPT에 붙여넣어 기획부터 배포 코드까지 완성하세요",
+      "tagline": "100점 완성도 기준(독창성·데이터·확산·완성도·사용자)으로 웹사이트·앱 기획부터 코드까지 제작",
+      "pasteGuide": "주문서를 복사해 코딩 AI(Cursor / Claude Code / Antigravity)나 ChatGPT/Claude에 붙여넣으면 기획부터 실제 동작 코드까지 만들어 줍니다",
       "easyVariables": ["platform", "domain", "idea"],
-      "splitterLabel": "모듈별 구현 태스크 분할기 (### TASK n)",
+      "splitterLabel": "개발 작업 단계별 조각내기",
       "presets": [
         {
           "id": "blueocean_auto",

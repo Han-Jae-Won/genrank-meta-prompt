@@ -42,6 +42,7 @@ import {
   Subtitles,
   Sun,
   Trash2,
+  Trophy,
   Unlock,
   Upload,
   Wand2,
@@ -52,6 +53,7 @@ import BeginnerJourneyNavigator from "@/components/BeginnerJourneyNavigator";
 import BeginnerWizard, {
   BeginnerVisualDiagram,
 } from "@/components/BeginnerWizard";
+import PostCopyGuideModal from "@/components/PostCopyGuideModal";
 import StructuredPromptViewer from "@/components/StructuredPromptViewer";
 import {
   diagnoseContext,
@@ -73,19 +75,24 @@ import {
   renderPrompt,
   serializeUnifiedSession,
 } from "@/lib/renderer";
-import { evaluateRubricCoverage } from "@/lib/rubric-checker";
+import { evaluateUniversalQualityRubric } from "@/lib/rubric-checker";
 import {
+  appendUniversalContestBooster,
   applyShareTokenToSession,
   buildMusicToMvBridge,
+  buildVideoToMusicOstBridge,
   collectUserHighlightTerms,
   computeBeginnerJourney,
+  createDefaultContestBooster,
   createInitialWorkspaceStore,
+  DEFAULT_CONTEST_CRITERIA,
   encodeShareState,
   estimateTokenCount,
   getActiveGeneratorLaunchers,
   getVariablePlaceholder,
   isPresetActive,
   PRIMARY_LLM_LAUNCHERS,
+  type UniversalContestBooster,
   type WorkspaceSlot,
   type WorkspaceStore,
 } from "@/lib/studio-enhancements";
@@ -101,6 +108,8 @@ const LEGACY_STORAGE_KEY = "integrated_creative_meta_prompt_v2";
 const WORKSPACE_STORE_KEY = "integrated_creative_workspace_store_v1";
 const THEME_STORAGE_KEY = "integrated_creative_theme_v1";
 const WIZARD_STORAGE_KEY = "integrated_creative_wizard_mode_v1";
+const CONTEST_BOOSTER_KEY = "integrated_creative_contest_booster_v1";
+const POST_COPY_SILENT_KEY = "integrated_creative_post_copy_silent_v1";
 
 type MainTab = "oneshot" | "steps" | "splitter";
 type PromptViewMode = "structured" | "raw";
@@ -182,14 +191,23 @@ export default function PromptStudio({
   const [addingPreset, setAddingPreset] = useState(false);
   const [presetNameDraft, setPresetNameDraft] = useState("");
 
-  // 모바일/노트북 접이식 카드 상태
+  // 모바일/노트북 접이식 카드 상태 & 범용 공모전 부스터 & 체크리스트 상태
   const [coachCollapsed, setCoachCollapsed] = useState(false);
   const [rubricCollapsed, setRubricCollapsed] = useState(false);
+  const [checkedRubricIds, setCheckedRubricIds] = useState<
+    Record<string, boolean>
+  >({});
+  const [contestBooster, setContestBooster] = useState<UniversalContestBooster>(
+    () => createDefaultContestBooster()
+  );
 
-  // 도움말 모달
+  // 도움말 모달 & 복사 직후 실전 화면 모형 따라하기 모달
   const [helpOpen, setHelpOpen] = useState<boolean>(false);
   const [helpTab, setHelpTab] = useState<HelpModalTab>("diagram");
   const [helpQuery, setHelpQuery] = useState<string>("");
+  const [postCopyGuideOpen, setPostCopyGuideOpen] = useState<boolean>(false);
+  const [postCopyAutoDisabled, setPostCopyAutoDisabled] =
+    useState<boolean>(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -256,6 +274,40 @@ export default function PromptStudio({
       const savedWizard = window.localStorage.getItem(WIZARD_STORAGE_KEY);
       if (savedWizard === "1") {
         setWizardMode(true);
+      }
+
+      const savedSilent = window.localStorage.getItem(POST_COPY_SILENT_KEY);
+      if (savedSilent === "1") {
+        setPostCopyAutoDisabled(true);
+      }
+
+      const savedBooster = window.localStorage.getItem(CONTEST_BOOSTER_KEY);
+      if (savedBooster) {
+        const parsedB = JSON.parse(
+          savedBooster
+        ) as Partial<UniversalContestBooster>;
+        if (parsedB && typeof parsedB === "object") {
+          setContestBooster((prev) => ({
+            enabled: Boolean(parsedB.enabled),
+            subjectAppeal:
+              typeof parsedB.subjectAppeal === "string"
+                ? parsedB.subjectAppeal
+                : prev.subjectAppeal,
+            coreMessage:
+              typeof parsedB.coreMessage === "string"
+                ? parsedB.coreMessage
+                : prev.coreMessage,
+            customCriteria:
+              typeof parsedB.customCriteria === "string" &&
+              parsedB.customCriteria.trim()
+                ? parsedB.customCriteria
+                : DEFAULT_CONTEST_CRITERIA,
+            includeSubmissionPitch:
+              typeof parsedB.includeSubmissionPitch === "boolean"
+                ? parsedB.includeSubmissionPitch
+                : true,
+          }));
+        }
       }
 
       let initialStore: WorkspaceStore | null = null;
@@ -382,6 +434,10 @@ export default function PromptStudio({
           LEGACY_STORAGE_KEY,
           serializeUnifiedSession(session)
         );
+        window.localStorage.setItem(
+          CONTEST_BOOSTER_KEY,
+          JSON.stringify(contestBooster)
+        );
       } catch {
         // 스토리지 초과 무시
       }
@@ -435,12 +491,13 @@ export default function PromptStudio({
 
   const renderedResult = useMemo(() => {
     try {
-      const text = renderPrompt(
+      const baseText = renderPrompt(
         activeBundle,
         activeStep.id,
         packState.values,
         packState.inputs
       );
+      const text = appendUniversalContestBooster(baseText, contestBooster);
       return { ok: true as const, text, error: "" };
     } catch (err) {
       return {
@@ -449,7 +506,13 @@ export default function PromptStudio({
         error: err instanceof Error ? err.message : "프롬프트 조립 오류",
       };
     }
-  }, [activeBundle, activeStep.id, packState.values, packState.inputs]);
+  }, [
+    activeBundle,
+    activeStep.id,
+    packState.values,
+    packState.inputs,
+    contestBooster,
+  ]);
 
   // 조건 변경 시 프롬프트 업데이트 플래시 피드백
   useEffect(() => {
@@ -471,10 +534,18 @@ export default function PromptStudio({
     [finalPromptText]
   );
 
-  const userHighlightTerms = useMemo(
-    () => collectUserHighlightTerms(activeManifest, packState.values),
-    [activeManifest, packState.values]
-  );
+  const userHighlightTerms = useMemo(() => {
+    const base = collectUserHighlightTerms(activeManifest, packState.values);
+    if (contestBooster.enabled) {
+      if (contestBooster.subjectAppeal.trim().length >= 2) {
+        base.push(contestBooster.subjectAppeal.trim());
+      }
+      if (contestBooster.coreMessage.trim().length >= 2) {
+        base.push(contestBooster.coreMessage.trim());
+      }
+    }
+    return [...new Set(base)].sort((a, b) => b.length - a.length);
+  }, [activeManifest, packState.values, contestBooster]);
 
   const activeGeneratorLaunchers = useMemo(
     () => getActiveGeneratorLaunchers(packState.values),
@@ -544,12 +615,22 @@ export default function PromptStudio({
     [helpKb, helpQuery]
   );
 
-  const appWebRubric = useMemo(
+  const activeRubric = useMemo(
     () =>
-      activePackId === "app_web"
-        ? evaluateRubricCoverage(packState.values)
-        : null,
-    [activePackId, packState.values]
+      evaluateUniversalQualityRubric({
+        packId: activePackId,
+        values: packState.values,
+        boosterEnabled: contestBooster.enabled,
+        subjectAppeal: contestBooster.subjectAppeal,
+        coreMessage: contestBooster.coreMessage,
+      }),
+    [
+      activePackId,
+      packState.values,
+      contestBooster.enabled,
+      contestBooster.subjectAppeal,
+      contestBooster.coreMessage,
+    ]
   );
 
   const visibleVariables = useMemo(() => {
@@ -883,6 +964,34 @@ export default function PromptStudio({
     );
   };
 
+  // 📱 영상/숏폼/통합 캠페인 → 🎵 맞춤 배경음악·시네마틱 OST 작곡 탭 연동
+  const handleBridgeVideoToMusicOst = useCallback(() => {
+    const nextMusicVals = buildVideoToMusicOstBridge(
+      suite,
+      session,
+      activePackId,
+      contestBooster
+    );
+    setCustomPromptDraft(null);
+    updateSession((prev) => ({
+      ...prev,
+      active_pack: "music",
+      pack_states: {
+        ...prev.pack_states,
+        music: {
+          ...prev.pack_states.music,
+          values: nextMusicVals,
+        },
+      },
+    }));
+    setMainTab("oneshot");
+    setOneshotMode("oneshot");
+    setStepIndex(0);
+    showToast(
+      "🎵 현재 영상의 주제·공간 매력·메시지에 맞춰 [음악 탭]의 시네마틱 OST 작곡 조건을 세팅했습니다!"
+    );
+  }, [suite, session, activePackId, contestBooster, updateSession, showToast]);
+
   // 🎵 음악 → 🎬 뮤직비디오 원클릭 브릿지
   const handleBridgeMusicToMv = useCallback(
     (specificTrack?: SplitBlock) => {
@@ -953,6 +1062,15 @@ export default function PromptStudio({
     }
   };
 
+  const handleTogglePostCopySilent = (disabled: boolean) => {
+    setPostCopyAutoDisabled(disabled);
+    try {
+      window.localStorage.setItem(POST_COPY_SILENT_KEY, disabled ? "1" : "0");
+    } catch {
+      // 무시
+    }
+  };
+
   const handleCopyPrompt = useCallback(async () => {
     if (!renderedResult.ok && customPromptDraft === null) return;
     await navigator.clipboard.writeText(finalPromptText);
@@ -960,14 +1078,21 @@ export default function PromptStudio({
       ...prev,
       [`${activePackId}:${activeStep.id}`]: true,
     }));
-    showToast(`✅ 복사 완료! ${activePackMeta.pasteGuide}`);
+    if ((session.easy_mode || wizardMode) && !postCopyAutoDisabled) {
+      setPostCopyGuideOpen(true);
+    }
+    showToast(
+      "✅ AI 주문서가 복사됐어요! ChatGPT나 Claude 채팅창에 붙여넣기(Ctrl+V) 하세요."
+    );
   }, [
     renderedResult.ok,
     customPromptDraft,
     finalPromptText,
     activePackId,
     activeStep.id,
-    activePackMeta.pasteGuide,
+    session.easy_mode,
+    wizardMode,
+    postCopyAutoDisabled,
     showToast,
   ]);
 
@@ -979,7 +1104,12 @@ export default function PromptStudio({
       [`${activePackId}:${activeStep.id}`]: true,
     }));
     window.open(url, "_blank", "noopener,noreferrer");
-    showToast(`✅ 프롬프트 복사 후 [${label}] 새 탭을 열었습니다! 바로 붙여넣기(Ctrl+V) 하세요.`);
+    if ((session.easy_mode || wizardMode) && !postCopyAutoDisabled) {
+      setPostCopyGuideOpen(true);
+    }
+    showToast(
+      `✅ 주문서 복사 후 [${label}] 새 탭을 열었습니다! 열린 창에서 붙여넣기(Ctrl+V) 하세요.`
+    );
   };
 
   const downloadTextFile = (
@@ -1269,6 +1399,11 @@ export default function PromptStudio({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        if (postCopyGuideOpen) {
+          e.preventDefault();
+          setPostCopyGuideOpen(false);
+          return;
+        }
         if (helpOpen) {
           e.preventDefault();
           setHelpOpen(false);
@@ -1326,6 +1461,7 @@ export default function PromptStudio({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
     helpOpen,
+    postCopyGuideOpen,
     addingPreset,
     renamingSlot,
     mainTab,
@@ -1382,7 +1518,7 @@ export default function PromptStudio({
                       isScrolled ? "text-sm sm:text-base" : "text-base sm:text-lg"
                     } ${isLight ? "text-slate-900" : "text-white"}`}
                   >
-                    통합 크리에이티브 & App·Web 프롬프트 스튜디오
+                    클릭 3번 AI 제작 도우미 (노래 · 영상 · 문구 · 이름 · 앱)
                   </h1>
                   {!isScrolled && (
                     <span
@@ -1392,7 +1528,7 @@ export default function PromptStudio({
                           : "border-indigo-400/30 bg-indigo-500/15 text-indigo-200"
                       }`}
                     >
-                      숏폼 · MV · 음악 · 슬로건 · 네이밍 · App/Web
+                      AI 주문서 자동 작성기
                     </span>
                   )}
                 </div>
@@ -1402,7 +1538,7 @@ export default function PromptStudio({
                       isLight ? "text-slate-500" : "text-slate-400"
                     }`}
                   >
-                    API 키 없이 클릭 3번으로 전문가급 원샷·단계별 프롬프트 완성 (단축키: Ctrl+Enter 복사 · Ctrl+K 도움말)
+                    어려운 영어·AI 용어를 몰라도 예시 버튼만 누르면 노래·숏폼·뮤직비디오·슬로건 주문서를 대신 써 드립니다
                   </p>
                 )}
               </div>
@@ -1638,7 +1774,13 @@ export default function PromptStudio({
             onCopyTrackPart={copyTrackPart}
             trackStyleCopied={Boolean(currentTrackCopiedState.style)}
             trackLyricsCopied={Boolean(currentTrackCopiedState.lyrics)}
+            contestBooster={contestBooster}
+            onChangeContestBooster={(patch) => {
+              setCustomPromptDraft(null);
+              setContestBooster((prev) => ({ ...prev, ...patch }));
+            }}
             onBridgeMusicToMv={handleBridgeMusicToMv}
+            onOpenPostCopyGuide={() => setPostCopyGuideOpen(true)}
             onDownloadFile={downloadTextFile}
             onExitWizard={() => setWizardActive(false)}
             showToast={showToast}
@@ -1708,6 +1850,7 @@ export default function PromptStudio({
               }}
               onResetCurrentPack={handleResetCurrentPack}
               onOpenWizard={() => setWizardActive(true)}
+              onOpenPostCopyGuide={() => setPostCopyGuideOpen(true)}
             />
         {/* 다중 프로젝트 슬롯 & 안전한 초기화 관리 바 */}
         <section
@@ -1724,7 +1867,7 @@ export default function PromptStudio({
               }`}
             >
               <FolderKanban className="h-3.5 w-3.5 text-indigo-400" />
-              작업 슬롯:
+              내 작업방:
             </span>
 
             {workspace.slots.map((slot) => {
@@ -1784,7 +1927,7 @@ export default function PromptStudio({
                   className={`inline-flex items-center gap-0.5 rounded-lg border px-2 py-1 text-xs font-semibold transition ${neutralBtn}`}
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  <span>새 슬롯</span>
+                  <span>새 작업방</span>
                 </button>
                 <button
                   type="button"
@@ -1874,6 +2017,22 @@ export default function PromptStudio({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              {(activePackId === "shortform" ||
+                activePackId === "brand_campaign") && (
+                <button
+                  type="button"
+                  onClick={handleBridgeVideoToMusicOst}
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                    isLight
+                      ? "border-fuchsia-300 bg-fuchsia-50 text-fuchsia-900 hover:bg-fuchsia-100"
+                      : "border-fuchsia-400/40 bg-fuchsia-500/15 text-fuchsia-200 hover:bg-fuchsia-500/25"
+                  }`}
+                >
+                  <Music className="h-3.5 w-3.5" />
+                  <span>이 영상용 배경음악·OST 작곡하기 →</span>
+                </button>
+              )}
+
               {activePackId === "music" && (
                 <button
                   type="button"
@@ -1979,7 +2138,7 @@ export default function PromptStudio({
                 isLight ? "text-emerald-700" : "text-emerald-300"
               }`}
             >
-              <Sparkles className="h-3.5 w-3.5" /> 원클릭 프리셋:
+              <Sparkles className="h-3.5 w-3.5" /> 클릭 한 번 예시 샘플:
             </span>
 
             {activePackMeta.presets.map((preset) => {
@@ -2089,7 +2248,7 @@ export default function PromptStudio({
                 }`}
               >
                 <Plus className="h-3.5 w-3.5" />
-                <span>내 프리셋 저장</span>
+                <span>내 예시로 저장</span>
               </button>
             )}
           </div>
@@ -2141,6 +2300,193 @@ export default function PromptStudio({
               </div>
             </section>
 
+            {/* 🏆 전 카테고리 공통: 범용 공모전 · 심사 100점 부스터 (자유 주제·매력·배점 적용) */}
+            <section
+              className={`rounded-2xl border p-4 shadow-lg space-y-3 transition ${
+                contestBooster.enabled
+                  ? isLight
+                    ? "border-emerald-400 bg-gradient-to-b from-emerald-50/80 to-white"
+                    : "border-emerald-400/50 bg-gradient-to-b from-emerald-950/25 to-[#0d1425]"
+                  : isLight
+                    ? "border-slate-200 bg-white"
+                    : "border-slate-800 bg-[#0d1425]"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Trophy
+                    className={`h-4 w-4 ${
+                      contestBooster.enabled
+                        ? "text-emerald-400"
+                        : "text-amber-400"
+                    }`}
+                  />
+                  <h3
+                    className={`text-xs sm:text-sm font-bold ${
+                      isLight ? "text-slate-900" : "text-white"
+                    }`}
+                  >
+                    범용 공모전 · 심사 100점 부스터
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCustomPromptDraft(null);
+                    setContestBooster((prev) => {
+                      const nextOn = !prev.enabled;
+                      showToast(
+                        nextOn
+                          ? "🏆 범용 공모전·심사 100점 부스터 ON! 현재 탭 프롬프트에 심사 방어 수칙과 출품 기획서가 자동 결합됩니다."
+                          : "공모전 부스터를 껐습니다. (기본 100점 품질 규칙은 계속 유지됩니다)"
+                      );
+                      return { ...prev, enabled: nextOn };
+                    });
+                  }}
+                  className={`rounded-full px-3 py-1 text-xs font-black transition ${
+                    contestBooster.enabled
+                      ? "bg-emerald-500 text-slate-950 shadow-sm"
+                      : isLight
+                        ? "border border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200"
+                        : "border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800"
+                  }`}
+                >
+                  {contestBooster.enabled ? "ON 적용 중" : "OFF 켜기"}
+                </button>
+              </div>
+
+              {!contestBooster.enabled ? (
+                <p
+                  className={`text-[11px] leading-relaxed ${
+                    isLight ? "text-slate-600" : "text-slate-400"
+                  }`}
+                >
+                  어떤 탭(숏폼·뮤비·음악·통합·카피)에서든 켜면{" "}
+                  <strong>기술성(30)·창의성(30)·작품성(40)</strong> 또는{" "}
+                  <strong>내가 입력한 공모전 심사 기준</strong>과{" "}
+                  <strong>출품 신청서 문구</strong>를 프롬프트에 자동 결합합니다.
+                </p>
+              ) : (
+                <div className="space-y-2.5 text-xs">
+                  <div className="space-y-1">
+                    <label
+                      className={`block font-bold ${
+                        isLight ? "text-slate-800" : "text-slate-200"
+                      }`}
+                    >
+                      ✨ 강조할 장소·계절·소재 고유 매력 (작품성 40점 핵심)
+                    </label>
+                    <input
+                      type="text"
+                      value={contestBooster.subjectAppeal}
+                      onChange={(e) => {
+                        setCustomPromptDraft(null);
+                        setContestBooster((prev) => ({
+                          ...prev,
+                          subjectAppeal: e.target.value,
+                        }));
+                      }}
+                      placeholder="예: 겨울 섬의 메타세쿼이아 설경·새벽 물안개·모닥불 / 비 오는 서울 야경..."
+                      className={`w-full rounded-xl border px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none ${
+                        isLight
+                          ? "border-slate-300 bg-white text-slate-900"
+                          : "border-slate-700 bg-slate-950 text-slate-100"
+                      }`}
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label
+                      className={`block font-bold ${
+                        isLight ? "text-slate-800" : "text-slate-200"
+                      }`}
+                    >
+                      💬 관통할 핵심 한 줄 메시지
+                    </label>
+                    <input
+                      type="text"
+                      value={contestBooster.coreMessage}
+                      onChange={(e) => {
+                        setCustomPromptDraft(null);
+                        setContestBooster((prev) => ({
+                          ...prev,
+                          coreMessage: e.target.value,
+                        }));
+                      }}
+                      placeholder="예: 차가운 계절일수록 사람의 온기가 더 선명해진다"
+                      className={`w-full rounded-xl border px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none ${
+                        isLight
+                          ? "border-slate-300 bg-white text-slate-900"
+                          : "border-slate-700 bg-slate-950 text-slate-100"
+                      }`}
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between">
+                      <label
+                        className={`font-bold ${
+                          isLight ? "text-slate-800" : "text-slate-200"
+                        }`}
+                      >
+                        📋 심사 배점 기준 (자유 수정 가능)
+                      </label>
+                      {contestBooster.customCriteria !==
+                        DEFAULT_CONTEST_CRITERIA && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCustomPromptDraft(null);
+                            setContestBooster((prev) => ({
+                              ...prev,
+                              customCriteria: DEFAULT_CONTEST_CRITERIA,
+                            }));
+                          }}
+                          className="text-[11px] font-semibold text-indigo-400 hover:underline"
+                        >
+                          기본(30/30/40) 복원
+                        </button>
+                      )}
+                    </div>
+                    <textarea
+                      rows={3}
+                      value={contestBooster.customCriteria}
+                      onChange={(e) => {
+                        setCustomPromptDraft(null);
+                        setContestBooster((prev) => ({
+                          ...prev,
+                          customCriteria: e.target.value,
+                        }));
+                      }}
+                      className={`w-full rounded-xl border p-2.5 text-[11px] leading-relaxed focus:border-emerald-500 focus:outline-none ${
+                        isLight
+                          ? "border-slate-300 bg-white text-slate-900"
+                          : "border-slate-700 bg-slate-950 text-slate-100"
+                      }`}
+                    />
+                  </div>
+
+                  <label className="flex items-center gap-2 cursor-pointer pt-0.5 text-[11px] font-semibold">
+                    <input
+                      type="checkbox"
+                      checked={contestBooster.includeSubmissionPitch}
+                      onChange={(e) => {
+                        setCustomPromptDraft(null);
+                        setContestBooster((prev) => ({
+                          ...prev,
+                          includeSubmissionPitch: e.target.checked,
+                        }));
+                      }}
+                      className="h-4 w-4 accent-emerald-500"
+                    />
+                    <span>
+                      출품 신청서용 [기획 의도 + AI 기술 활용 설명문]도 함께 생성
+                    </span>
+                  </label>
+                </div>
+              )}
+            </section>
+
             {/* 🧠 인텔리전스 스마트 코치 카드 (접기/펼치기 지원) */}
             <section
               className={`rounded-2xl border p-4 shadow-lg space-y-3 ${
@@ -2165,7 +2511,7 @@ export default function PromptStudio({
                       isLight ? "text-amber-950" : "text-amber-100"
                     }`}
                   >
-                    인텔리전스 스마트 코치
+                    친절한 길잡이 도우미
                   </h3>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -2317,9 +2663,9 @@ export default function PromptStudio({
               )}
             </section>
 
-            {/* App·Web 팩 선택 시 100점 루브릭 요약 표시 (접기/펼치기 지원) */}
-            {appWebRubric && (
-              <section className={`${surfaceCard} p-4 space-y-2`}>
+            {/* 공모전 100점 루브릭 실시간 방어 & 제출 전 검수 체크리스트 (남이섬 겨울 공모전 / App·Web) */}
+            {activeRubric && (
+              <section className={`${surfaceCard} p-4 space-y-2.5`}>
                 <button
                   type="button"
                   onClick={() => setRubricCollapsed((c) => !c)}
@@ -2330,7 +2676,8 @@ export default function PromptStudio({
                       isLight ? "text-emerald-700" : "text-emerald-300"
                     }`}
                   >
-                    <ShieldCheck className="h-4 w-4" /> 공모전 100점 루브릭 방어
+                    <ShieldCheck className="h-4 w-4" />{" "}
+                    {activeRubric.rubricTitle}
                   </span>
                   <div className="flex items-center gap-1.5">
                     <span
@@ -2338,7 +2685,7 @@ export default function PromptStudio({
                         isLight ? "text-slate-800" : "text-white"
                       }`}
                     >
-                      {appWebRubric.totalPoints}점 체계
+                      {activeRubric.totalPoints}점 만점
                     </span>
                     {rubricCollapsed ? (
                       <ChevronDown className="h-4 w-4 text-slate-400" />
@@ -2347,41 +2694,130 @@ export default function PromptStudio({
                     )}
                   </div>
                 </button>
-                {!rubricCollapsed &&
-                  appWebRubric.axes.map((ax) => (
-                    <div
-                      key={ax.id}
-                      className={`rounded-lg border p-2 text-[11px] ${
-                        isLight
-                          ? "border-slate-200 bg-slate-50"
-                          : "border-slate-800 bg-slate-900/60"
-                      }`}
-                    >
+                {!rubricCollapsed && (
+                  <>
+                    {activeRubric.axes.map((ax) => (
                       <div
-                        className={`flex justify-between font-bold ${
-                          isLight ? "text-slate-800" : "text-slate-200"
+                        key={ax.id}
+                        className={`rounded-lg border p-2.5 text-[11px] space-y-1 ${
+                          ax.points >= 40
+                            ? isLight
+                              ? "border-emerald-300 bg-emerald-50/70"
+                              : "border-emerald-500/40 bg-emerald-950/20"
+                            : isLight
+                              ? "border-slate-200 bg-slate-50"
+                              : "border-slate-800 bg-slate-900/60"
                         }`}
                       >
-                        <span>
-                          {ax.title} ({ax.points}점)
-                        </span>
-                        <span
+                        <div
+                          className={`flex justify-between gap-1 font-bold ${
+                            isLight ? "text-slate-900" : "text-slate-100"
+                          }`}
+                        >
+                          <span>
+                            {ax.title} ({ax.points}점)
+                          </span>
+                          <span
+                            className={
+                              isLight ? "text-indigo-700" : "text-indigo-300"
+                            }
+                          >
+                            {ax.gradeLabel}
+                          </span>
+                        </div>
+                        <div
                           className={
-                            isLight ? "text-indigo-700" : "text-indigo-300"
+                            isLight ? "text-slate-700" : "text-slate-300"
                           }
                         >
-                          {ax.gradeLabel}
-                        </span>
+                          {ax.summary}
+                        </div>
+                        <div
+                          className={`pt-0.5 font-medium ${
+                            isLight ? "text-emerald-800" : "text-emerald-300/90"
+                          }`}
+                        >
+                          💡 {ax.tip}
+                        </div>
                       </div>
-                      <div
-                        className={`mt-0.5 ${
-                          isLight ? "text-slate-600" : "text-slate-400"
-                        }`}
-                      >
-                        {ax.summary}
-                      </div>
-                    </div>
-                  ))}
+                    ))}
+
+                    {/* 제출 전 최종 감점 방어 체크리스트 (남이섬 겨울 공모전용) */}
+                    {activeRubric.checklist &&
+                      activeRubric.checklist.length > 0 && (
+                        <div
+                          className={`rounded-xl border p-3 space-y-2 ${
+                            isLight
+                              ? "border-amber-300 bg-amber-50/70"
+                              : "border-amber-400/30 bg-amber-950/15"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between text-xs font-extrabold">
+                            <span
+                              className={
+                                isLight ? "text-amber-900" : "text-amber-200"
+                              }
+                            >
+                              ✅ 제출 전 최종 감점 방어 체크리스트
+                            </span>
+                            <span
+                              className={
+                                isLight
+                                  ? "text-emerald-700"
+                                  : "text-emerald-300"
+                              }
+                            >
+                              {
+                                activeRubric.checklist.filter(
+                                  (item) => checkedRubricIds[item.id]
+                                ).length
+                              }
+                              /{activeRubric.checklist.length}
+                            </span>
+                          </div>
+                          <div className="space-y-1.5">
+                            {activeRubric.checklist.map((item) => {
+                              const checked = Boolean(
+                                checkedRubricIds[item.id]
+                              );
+                              return (
+                                <label
+                                  key={item.id}
+                                  className="flex items-start gap-2 cursor-pointer text-[11px] leading-snug"
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={() =>
+                                      setCheckedRubricIds((prev) => ({
+                                        ...prev,
+                                        [item.id]: !prev[item.id],
+                                      }))
+                                    }
+                                    className="mt-0.5 h-3.5 w-3.5 accent-emerald-500 shrink-0"
+                                  />
+                                  <span
+                                    className={
+                                      checked
+                                        ? "line-through opacity-60"
+                                        : isLight
+                                          ? "text-slate-800"
+                                          : "text-slate-200"
+                                    }
+                                  >
+                                    <strong className="text-indigo-400">
+                                      [{item.category}]
+                                    </strong>{" "}
+                                    {item.text}
+                                  </span>
+                                </label>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                  </>
+                )}
               </section>
             )}
           </aside>
@@ -2405,7 +2841,7 @@ export default function PromptStudio({
                 }`}
               >
                 <Zap className="h-4 w-4 shrink-0" />
-                <span>원샷 프롬프트</span>
+                <span>한 번에 다 만들기</span>
               </button>
               <button
                 type="button"
@@ -2419,7 +2855,7 @@ export default function PromptStudio({
                 }`}
               >
                 <Layers className="h-4 w-4 shrink-0" />
-                <span>단계별 ({orderedSteps.length}단계)</span>
+                <span>한 단계씩 만들기 ({orderedSteps.length}단계)</span>
               </button>
               <button
                 type="button"
@@ -2434,7 +2870,7 @@ export default function PromptStudio({
               >
                 <ListChecks className="h-4 w-4 shrink-0" />
                 <span>
-                  분할 도우미
+                  ✂️ AI 답변 조각내기
                   {parsedBlocks.length > 0 ? ` (${parsedBlocks.length})` : ""}
                 </span>
               </button>
@@ -2711,9 +3147,12 @@ export default function PromptStudio({
                         isLight ? "text-slate-800" : "text-slate-200"
                       }`}
                     >
-                      완성된 프롬프트 (
-                      {finalPromptText.length.toLocaleString()}자 · 약{" "}
-                      {estimatedTokens.toLocaleString()} 토큰)
+                      완성된 AI 주문서 (
+                      {finalPromptText.length.toLocaleString()}자
+                      {!session.easy_mode
+                        ? ` · 약 ${estimatedTokens.toLocaleString()} 토큰`
+                        : ""}
+                      )
                     </span>
 
                     {/* 구조화 하이라이트 뷰 vs 원문/직접 편집 전환 */}
@@ -2736,7 +3175,7 @@ export default function PromptStudio({
                         }`}
                       >
                         <Eye className="h-3 w-3" />
-                        <span>구조화 하이라이트 뷰</span>
+                        <span>읽기 쉽게 보기</span>
                       </button>
                       <button
                         type="button"
@@ -2750,7 +3189,7 @@ export default function PromptStudio({
                         }`}
                       >
                         <FileText className="h-3 w-3" />
-                        <span>원문 · 직접 다듬기</span>
+                        <span>글자 직접 고치기</span>
                       </button>
                     </div>
 
@@ -2800,8 +3239,20 @@ export default function PromptStudio({
                     )}
                   </div>
 
-                  {/* 우측 액션 버튼군 (.md 저장 + 프롬프트 복사) */}
+                  {/* 우측 액션 버튼군 (사용법 그림 보기 + 파일 저장 + AI 주문서 복사) */}
                   <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPostCopyGuideOpen(true)}
+                      className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                        isLight
+                          ? "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
+                          : "border-amber-400/40 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25"
+                      }`}
+                    >
+                      <HelpCircle className="h-4 w-4" />
+                      <span>복사한 뒤 어떻게 쓰나요?</span>
+                    </button>
                     <button
                       type="button"
                       disabled={!renderedResult.ok && customPromptDraft === null}
@@ -2809,7 +3260,7 @@ export default function PromptStudio({
                       className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${neutralBtn}`}
                     >
                       <Download className="h-4 w-4" />
-                      <span>.md 저장</span>
+                      <span>파일 저장</span>
                     </button>
                     <button
                       type="button"
@@ -2818,7 +3269,7 @@ export default function PromptStudio({
                       className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2 text-xs sm:text-sm font-black text-slate-950 shadow-lg shadow-emerald-500/25 hover:bg-emerald-400 transition"
                     >
                       <Copy className="h-4 w-4" />
-                      <span>프롬프트 복사하기</span>
+                      <span>AI 주문서 복사하기</span>
                     </button>
                   </div>
                 </div>
@@ -2836,7 +3287,7 @@ export default function PromptStudio({
                       isLight ? "text-slate-600" : "text-slate-400"
                     }`}
                   >
-                    🚀 복사 + AI 새 탭 바로 열기:
+                    🚀 주문서 자동 복사 + 글 써주는 AI 바로 열기:
                   </span>
                   <div className="flex flex-wrap items-center gap-1.5">
                     {PRIMARY_LLM_LAUNCHERS.map((ai) => (
@@ -2952,11 +3403,7 @@ export default function PromptStudio({
                         isLight ? "text-slate-600" : "text-slate-400"
                       }`}
                     >
-                      Claude/ChatGPT 응답을 붙여넣으면{" "}
-                      <code className="text-indigo-500 font-bold">SHOT</code>,{" "}
-                      <code className="text-emerald-500 font-bold">TRACK</code>,{" "}
-                      <code className="text-amber-500 font-bold">OPTION</code>,{" "}
-                      <code className="text-sky-500 font-bold">TASK</code> 단위로 자동 분리합니다. (단축키: ↑/↓ 이동 · Enter 복사 후 다음)
+                      ChatGPT/Claude가 써준 긴 답변을 아래에 붙여넣으면 노래·영상·문구 조각별로 가위처럼 잘라 드립니다!
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -3044,7 +3491,7 @@ export default function PromptStudio({
                     <span
                       className={isLight ? "text-slate-600" : "text-slate-400"}
                     >
-                      🎯 선택된 2차 생성 AI 바로 열기:
+                      🎯 노래 · 영상 실제로 만드는 사이트 바로 열기:
                     </span>
                     <div className="flex flex-wrap items-center gap-1.5">
                       {activeGeneratorLaunchers.map((gen) => (
@@ -3072,7 +3519,7 @@ export default function PromptStudio({
                   rows={4}
                   value={packState.blocks_output}
                   onChange={(e) => setSplitterText(e.target.value)}
-                  placeholder="Claude/ChatGPT가 출력한 결과 전체를 여기에 붙여넣으세요. '### SHOT 1', '### TRACK 1', '### OPTION 1', '### TASK 1'을 모두 자동 인식합니다."
+                  placeholder="ChatGPT나 Claude에서 받은 답변 전체를 여기에 붙여넣기(Ctrl+V) 하세요! 노래·장면·후보별로 알아서 깔끔하게 조각내 드립니다."
                   className={`w-full rounded-xl border p-3 font-mono text-xs focus:border-indigo-500 focus:outline-none ${
                     isLight
                       ? "border-slate-300 bg-slate-50 text-slate-900"
@@ -3088,7 +3535,7 @@ export default function PromptStudio({
                         : "border-slate-700 bg-slate-900/40 text-slate-400"
                     }`}
                   >
-                    분할할 결과물을 위 칸에 붙여넣거나 [샘플 넣어 보기]를 클릭해 보세요.
+                    ChatGPT나 Claude에서 받은 답변을 위 칸에 붙여넣거나 [샘플 넣어 보기]를 눌러 보세요.
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4 flex-1">
@@ -3198,7 +3645,7 @@ export default function PromptStudio({
                                     : "text-emerald-300"
                                 }`}
                               >
-                                ✅ 클립보드에 복사되는 순수 AI 입력 프롬프트
+                                ✅ 노래·영상 만드는 사이트에 그대로 붙여넣을 내용 (설명 메모 자동 제외)
                               </span>
                             </div>
                             <pre
@@ -3298,7 +3745,7 @@ export default function PromptStudio({
                                       <Music className="h-3.5 w-3.5" />
                                     )}
                                     <span>
-                                      Style 태그만 복사
+                                      ① 노래 분위기(Suno Style 칸) 복사
                                       {currentTrackCopiedState.style ? " ✓" : ""}
                                     </span>
                                   </button>
@@ -3323,7 +3770,7 @@ export default function PromptStudio({
                                       <Mic className="h-3.5 w-3.5" />
                                     )}
                                     <span>
-                                      가사(Lyrics)만 복사
+                                      ② 가사(Suno Lyrics 칸) 복사
                                       {currentTrackCopiedState.lyrics ? " ✓" : ""}
                                     </span>
                                   </button>
@@ -3348,7 +3795,7 @@ export default function PromptStudio({
                               onClick={() => copyCurrentBlock(false)}
                               className={`min-h-[40px] rounded-xl border px-4 py-2 text-xs font-semibold transition ${neutralBtn}`}
                             >
-                              이 항목 전체 복사
+                              이 조각만 복사
                             </button>
                             <button
                               type="button"
@@ -3356,7 +3803,7 @@ export default function PromptStudio({
                               className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs sm:text-sm font-black text-slate-950 hover:bg-emerald-400 transition"
                             >
                               <Check className="h-4 w-4" />
-                              <span>복사하고 다음 항목으로 →</span>
+                              <span>이 조각 복사하고 다음으로 →</span>
                             </button>
                           </div>
                         </>
@@ -3455,6 +3902,23 @@ export default function PromptStudio({
       </div>
       )}
 
+      {/* 🎬 주문서 복사 후 어떻게 쓰는지 화면 모형으로 알려주는 생초보 따라하기 안내창 */}
+      <PostCopyGuideModal
+        open={postCopyGuideOpen}
+        packId={activePackId}
+        packShortName={activePackMeta.shortName}
+        autoPopupDisabled={postCopyAutoDisabled}
+        generatorLaunchers={activeGeneratorLaunchers}
+        isLight={isLight}
+        onClose={() => setPostCopyGuideOpen(false)}
+        onToggleAutoPopupDisabled={handleTogglePostCopySilent}
+        onOpenLlm={(label, url) => {
+          window.open(url, "_blank", "noopener,noreferrer");
+          showToast(`${label} 창을 열었습니다! 채팅창에 붙여넣기(Ctrl+V) 하세요.`);
+        }}
+        onPasteAiAnswerNow={handlePasteAiResponseToSplitter}
+      />
+
       {/* 💡 인텔리전스 도움말 센터 모달 (ESC 닫기 · autoFocus · 단축키 요약 + 검색) */}
       {helpOpen && (
         <div
@@ -3485,7 +3949,7 @@ export default function PromptStudio({
                 />
                 <div>
                   <h2 className="text-base font-bold">
-                    인텔리전스 도움말 & 생성 AI 노하우 센터
+                    쉬운 도움말 &amp; AI 제작 꿀팁 사전
                   </h2>
                   <p
                     className={`text-xs ${

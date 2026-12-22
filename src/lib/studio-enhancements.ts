@@ -518,6 +518,144 @@ export function buildMusicToMvBridge(
   };
 }
 
+export const DEFAULT_CONTEST_CRITERIA = `1. 기술성 (30점): AI 활용의 적절성, 구현의 자연스러움 (왜곡·모핑·이질감 억제 및 AI만의 강점 활용)
+2. 창의성 (30점): 주제 해석의 참신성, 표현의 독창성 (뻔한 홍보·나열 클리셰 탈피)
+3. 작품성 (40점): 전체 완성도, 메시지 전달력, 주제·장소·계절·소재 고유의 표현 매력도`;
+
+export interface UniversalContestBooster {
+  enabled: boolean;
+  subjectAppeal: string;
+  coreMessage: string;
+  customCriteria: string;
+  includeSubmissionPitch: boolean;
+}
+
+export function createDefaultContestBooster(): UniversalContestBooster {
+  return {
+    enabled: false,
+    subjectAppeal: "",
+    coreMessage: "",
+    customCriteria: DEFAULT_CONTEST_CRITERIA,
+    includeSubmissionPitch: true,
+  };
+}
+
+/**
+ * 어떤 카테고리(숏폼·뮤직비디오·음악·통합·슬로건·네이밍·App/Web) 프롬프트에든
+ * 범용 심사·공모전 100점 고득점 지시문과 출품 신청서 패키지를 동적으로 결합합니다.
+ */
+export function appendUniversalContestBooster(
+  basePrompt: string,
+  booster?: UniversalContestBooster
+): string {
+  if (!booster || !booster.enabled) {
+    return basePrompt;
+  }
+
+  const criteria =
+    booster.customCriteria.trim() || DEFAULT_CONTEST_CRITERIA;
+  const appeal = booster.subjectAppeal.trim();
+  const message = booster.coreMessage.trim();
+
+  const lines: string[] = [
+    basePrompt.trimEnd(),
+    "",
+    "---",
+    "",
+    "[🏆 심사 · 공모전 100점 고득점 특별 지시 (범용 품질 부스터 적용)]",
+    "위 기본 출력 구성을 수행할 때 아래 **심사 평가 기준과 고유 매력·메시지 조건**을 최우선으로 관통시켜 최고 득점 수준의 결과물로 완성하세요.",
+    "",
+    "1. **적용할 심사 · 평가 배점 기준**:",
+    ...criteria.split(/\r?\n/).map((l) => `   ${l}`),
+  ];
+
+  if (appeal) {
+    lines.push(
+      `2. **집중 부각할 소재·장소·계절 고유 매력 시그니처**: ${appeal}`,
+      "   - 어디에나 있는 평범한 배경·일반론처럼 보이지 않도록, 위 소재만의 고유한 시각·청각·질감·분위기 디테일(Signature DNA)을 구체적으로 살려 매력도를 극대화하세요."
+    );
+  } else {
+    lines.push(
+      "2. **소재·공간 고유 매력 극대화**: 막연하고 흔한 표현을 피하고, 다룰 주제·장소·계절·브랜드만의 대체 불가능한 고유 디테일과 매력을 생생하게 살리세요."
+    );
+  }
+
+  if (message) {
+    lines.push(
+      `3. **작품 전체를 관통할 핵심 한 줄 메시지**: "${message}"`,
+      "   - 도입의 호기심부터 클라이맥스와 마지막 엔딩 여운까지 이 메시지가 억지 설명 없이도 깊은 울림으로 전달되게 설계하세요."
+    );
+  } else {
+    lines.push(
+      "3. **선명한 메시지 전달력**: 결과물이 끝난 뒤 심사위원·시청자의 마음에 오래 남을 단 한 줄의 핵심 메시지와 여운을 분명하게 심어 주세요."
+    );
+  }
+
+  lines.push(
+    "4. **구현의 자연스러움 & AI 활용 당위성 방어**: AI 특유의 어색함(영상 모핑·손/얼굴 왜곡·자막 깨짐, 음악 발음 뭉개짐, 카피 번역투/추상어)을 원천 배제하는 안전한 구도와 물리 묘사를 택하고, 왜 이 작업에 AI를 활용했는지 납득되는 독창적 연출을 결합하세요."
+  );
+
+  if (booster.includeSubmissionPitch) {
+    lines.push(
+      "",
+      "[추가 필수 출력 — 출품 신청서 & 심사위원 설득 패키지]",
+      "기본 출력 파트의 맨 마지막에 아래 3가지를 추가로 작성해 주세요:",
+      "- **① 심사 기준별 만점 자가 검증표**: 위 심사 배점 항목별로 이 작품이 어떻게 고득점 포인트를 충족하고 감점 요인을 방어했는지 요약 표 제시",
+      "- **② 출품 신청서용 작품 소개 및 기획 의도 (300~500자)**: 창의적 해석과 작품성(메시지·소재 매력도)을 심사위원에게 설득력 있게 어필하는 공식 출품 원고",
+      "- **③ AI 기술 활용 및 자연스러움 구현 노트 (200~300자)**: AI 활용의 적절성, 일관성(DNA) 유지 기법, 어색함/왜곡 제어 과정을 설명하는 기술 노트"
+    );
+  }
+
+  return lines.join("\n") + "\n";
+}
+
+/**
+ * 📱 숏폼·단편영상 / 🌟 통합 캠페인 → 🎵 맞춤 배경음악·시네마틱 OST 작곡 탭 연동
+ */
+export function buildVideoToMusicOstBridge(
+  suite: MultiPackSuiteBundle,
+  session: UnifiedSessionData,
+  sourcePackId: string,
+  booster?: UniversalContestBooster
+): Record<string, string> {
+  const musicManifest = suite.packs.music.manifest;
+  const currentMusicVals = {
+    ...defaultValues(musicManifest),
+    ...(session.pack_states.music?.values ?? {}),
+  };
+
+  const sourceState = session.pack_states[sourcePackId];
+  const rawIdea = (
+    sourceState?.values?.idea ||
+    sourceState?.values?.topic ||
+    sourceState?.values?.song_info ||
+    ""
+  ).trim();
+  const narration = sourceState?.values?.narration_style || "";
+
+  const appeal = (booster?.subjectAppeal ?? "").trim();
+  const msg = (booster?.coreMessage ?? "").trim();
+
+  const themeParts = [rawIdea, appeal ? `분위기·공간 매력: ${appeal}` : "", msg ? `메시지: ${msg}` : ""].filter(Boolean);
+  const combinedTheme =
+    themeParts.join(" / ") ||
+    "영상의 몰입도와 여운을 극대화하는 시네마틱 배경음악·사운드트랙";
+
+  const isNoVoiceCinema = narration === "no_voice_asmr";
+
+  return {
+    ...currentMusicVals,
+    music_tool: "suno",
+    genre: isNoVoiceCinema ? "cinematic_orchestra" : "ballad_ost",
+    vocal_type: "instrumental",
+    tempo_energy: "dramatic_build",
+    song_structure: "mv_cinematic_arc",
+    instrument_focus: "orchestra_strings",
+    lyric_lang: "instrumental",
+    theme: combinedTheme,
+  };
+}
+
 export interface JourneyStageItem {
   stepNum: number;
   shortLabel: string;
@@ -671,42 +809,42 @@ export function computeBeginnerJourney(params: {
       if (currentBlockKind === "TRACK") {
         if (!trackStyleCopied) {
           headline =
-            "4단계 (노래 뽑기 ①): 먼저 [① Style 태그 복사]를 눌러 Suno의 'Style of Music' 칸에 붙여넣으세요!";
+            "4단계 (노래 만들기 ①): 먼저 [① 노래 분위기(Style) 복사]를 눌러 Suno 사이트의 'Style of Music' 칸에 붙여넣으세요!";
           subGuide =
-            "Suno(suno.com) 상단에서 [Custom] 스위치를 꼭 켜야 Style 칸과 Lyrics(가사) 칸이 나옵니다.";
+            "노래 사이트 Suno(suno.com) 맨 위에서 [Custom] 스위치를 꼭 켜야 노래 분위기(Style) 칸과 가사(Lyrics) 칸 두 개가 나타납니다.";
         } else if (hasLyricsInCurrentTrack && !trackLyricsCopied) {
           headline =
-            "4단계 (노래 뽑기 ②): 잘하셨어요! 이제 [② 가사(Lyrics) 복사]를 눌러 Suno의 'Lyrics' 칸에 붙여넣고 Create를 누르세요!";
+            "4단계 (노래 만들기 ②): 잘하셨어요! 이제 [② 가사 복사]를 눌러 Suno의 'Lyrics(가사)' 칸에 붙여넣고 Create(만들기)를 누르세요!";
           subGuide =
-            "가사까지 복사하면 노래 생성 준비 끝입니다! 노래를 뽑은 뒤 바로 뮤직비디오로 넘어갈 수도 있습니다.";
+            "가사까지 넣고 Create를 누르면 1분 뒤 진짜 노래가 나옵니다! 노래를 만든 뒤 바로 뮤직비디오 영상도 이어서 만들 수 있어요.";
         } else {
           headline =
-            "4단계: Style과 가사를 모두 복사했어요! Suno에서 곡을 생성한 뒤 다음 트랙이나 뮤직비디오로 넘어가세요!";
+            "4단계: 노래 분위기(Style)와 가사를 모두 복사했어요! Suno에서 노래를 만든 뒤 뮤직비디오로 넘어가 보세요!";
           subGuide =
-            "아래 [이 노래로 뮤직비디오 만들기]를 누르면 현재 가사 그대로 뮤직비디오 영상 컷을 짜 줍니다.";
+            "아래 [이 노래로 뮤직비디오 만들기]를 누르면 방금 만든 가사 그대로 뮤직비디오 촬영 대본을 짜 줍니다.";
         }
       } else {
-        headline = `4단계 (${doneBlockCount}/${parsedBlockCount}개 완료): 아래 [조각 복사하고 다음으로 →] 버튼을 눌러 생성 도구에 하나씩 붙여넣으세요!`;
+        headline = `4단계 (${doneBlockCount}/${parsedBlockCount}개 완료): 아래 [이 장면 복사하고 다음으로 →] 버튼을 눌러 제작 사이트에 하나씩 붙여넣으세요!`;
         subGuide =
-          "편집용 메모(EDIT/NOTE)는 알아서 빼고 꼭 필요한 프롬프트만 깔끔하게 복사됩니다.";
+          "사람만 보는 편집 메모는 알아서 빼고, 제작 사이트가 바로 알아듣는 알맹이만 깔끔하게 복사됩니다.";
       }
     }
   } else if (hasCopiedPrompt) {
     currentStage = 3;
     progressPercent = 55;
     headline =
-      "3단계: 열린 ChatGPT/Claude 창에 붙여넣기(Ctrl+V) 하셨나요? AI가 답변을 다 쓰면 복사해서 가져오세요!";
+      "3단계: 열린 ChatGPT/Claude 창에 붙여넣기(Ctrl+V) 하셨나요? AI가 글을 다 쓰면 통째로 복사해서 가져오세요!";
     subGuide =
-      "AI 답변 맨 아래 [복사] 아이콘을 누른 뒤, 아래 [복사해 온 AI 답변 여기에 바로 꽂기] 버튼만 누르면 자동으로 쪼개 줍니다!";
+      "ChatGPT 답변 맨 아래 작은 [복사 아이콘]을 누른 뒤, 아래 [복사해 온 AI 답변 바로 꽂고 자르기!] 버튼만 누르면 알아서 나눠 줍니다!";
     mobileBadge = "3/4단계: AI 답변 가져오기";
   } else if (hasTopicReady) {
     currentStage = 2;
     progressPercent = 32;
     headline =
-      "2단계: 완벽한 AI 주문서가 준비됐어요! 아래 버튼을 눌러 ChatGPT 또는 Claude를 열어 붙여넣으세요!";
+      "2단계: AI에게 줄 주문서가 완성됐어요! 아래 초록 버튼을 눌러 ChatGPT 또는 Claude에 붙여넣으세요!";
     subGuide =
-      "버튼 한 번만 누르면 주문서 복사와 AI 사이트 열기가 동시에 됩니다. 열린 창에서 Ctrl+V 후 엔터만 치세요!";
-    mobileBadge = "2/4단계: AI에 붙여넣기";
+      "ChatGPT·Claude는 대본과 가사를 써주는 작가님이에요. 버튼 클릭 → 열린 창에서 붙여넣기(Ctrl+V) → 엔터만 치세요!";
+    mobileBadge = "2/4단계: AI에 주문서 넣기";
   }
 
   const stages: JourneyStageItem[] = [
@@ -717,7 +855,7 @@ export function computeBeginnerJourney(params: {
     },
     {
       stepNum: 2,
-      shortLabel: "② 복사해 AI 넣기",
+      shortLabel: "② 주문서 AI에 넣기",
       status:
         currentStage > 2 ? "done" : currentStage === 2 ? "current" : "upcoming",
     },
@@ -731,10 +869,10 @@ export function computeBeginnerJourney(params: {
       stepNum: 4,
       shortLabel:
         packId === "music"
-          ? "④ 노래 뽑기 (Suno)"
+          ? "④ 노래 만들기 (Suno)"
           : packId === "app_web"
-            ? "④ 코드 태스크 실행"
-            : "④ 영상 컷 뽑기",
+            ? "④ 코드 만들기"
+            : "④ 장면별 영상 만들기",
       status: isAllComplete
         ? "done"
         : currentStage === 4

@@ -1,5 +1,5 @@
 You are an expert AI short-form video director optimizing shot prompts for **{{video_tool}}**.
-Convert the finalized Korean short-form script and Character DNA below into copy-ready vertical (9:16) shot prompts.
+Convert the finalized Korean script and Character DNA below into copy-ready shot prompts matching the target format ({{platform_channel}}).
 
 [Finalized Script & Character DNA]
 {{input:final_short_script}}
@@ -9,8 +9,9 @@ Convert the finalized Korean short-form script and Character DNA below into copy
 [Required Output Format for Every Shot]
 ```
 ### SHOT {number} — ({seconds}s)
-Format: 9:16 vertical
+Format: {9:16 vertical OR 16:9 / 2.39:1 widescreen matching target channel}
 Shot: {shot size & camera angle}
+Keyframe Anchor: {still-image starting frame description for natural distortion-free motion}
 Characters: {paste full Character DNA verbatim without shortening}
 Action: {clear physical motion visible on camera in 1-2 sentences}
 Setting: {location, lighting, color temperature}

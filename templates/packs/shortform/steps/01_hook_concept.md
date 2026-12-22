@@ -2,7 +2,7 @@
 
 [조건]
 - 채널: {{platform_channel}} / 목표 길이: {{duration}}
-- 포맷: {{format}} / 첫 3초 후킹 방식: {{hook_style}}
+- 포맷: {{format}} / 첫 3초 후킹 방식: {{hook_style}} / 창의적 비틀기: {{creative_twist}}
 - 화풍·비주얼: {{visual_tone}} / 대사·내레이션: {{narration_style}} / 엔딩 전략: {{cta_ending}}
 - AI 영상 제작 도구: {{video_tool}} (인물 2명 이하, 장소 2곳 이하 권장)
 - 주제 / 소재: {{idea}}

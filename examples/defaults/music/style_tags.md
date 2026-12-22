@@ -6,19 +6,17 @@
 [사운드 조건]
 - 장르: Modern K-Pop / Synth-pop / UK Garage & Nu-disco influence / 보컬: airy, expressive modern female lead vocal with crisp articulation / 템포: 122 BPM, energetic driving groove, punchy drums, uplifting drop / 주력 악기·질감: 선택한 장르와 보컬 음색이 가장 돋보이는 현대적 상업 음원 믹싱·악기 편성 자동 적용
 
-[AI 음악·사운드 생성 공통 규칙 (Suno / Udio 최적화)]
-1. 곡 구조 메타태그(Structure Meta-Tags) 필수 적용:
-   - 가사·구성 작성 시 AI 작곡 엔진이 곡의 기승전결을 정확히 연주하도록 대괄호 구조 태그를 반드시 사용하세요:
-     `[Intro]`, `[Verse 1]`, `[Pre-Chorus]`, `[Chorus]`, `[Post-Chorus / Hook]`, `[Verse 2]`, `[Bridge]`, `[Instrumental Drop / Solo]`, `[Final Chorus]`, `[Outro]`
-   - 보컬 연출이나 악기 전환 지시는 소괄호 또는 짧은 영문 메타태그로 넣으세요 (예: `[Whispered vocal]`, `[Bass drop]`, `[Acoustic guitar fingerpicking]`).
-2. Style / Sound Prompt 분리 작성 원칙:
-   - **Suno (`Style of Music` 칸)**: 아티스트 실명 사용을 절대 피하고, **장르 + 서브장르 + BPM/리듬감 + 핵심 악기 2~3개 + 보컬 성별/질감 + 믹싱 분위기**를 쉼표로 구분한 **120~180자 이내 영문 키워드**로 압축하세요.
-   - **Udio (`Prompt` 칸)**: 자연어 스타일 묘사와 세부 장르 태그를 조합해 보컬 프로덕션과 시대적 사운드 질감(예: `warm analog synth, crisp modern K-pop mix, punchy sidechain bass`)을 구체적으로 적으세요.
-3. 발음·박자 최적화 (가사 호흡 규칙):
-   - 한 줄의 음절 수를 일정하게 맞춰 멜로디에 얹혔을 때 발음이 뭉개지지 않게 하세요.
-   - 후렴(`Chorus`) 첫 줄과 마지막 줄에는 한 번만 들어도 입에 붙는 **핵심 훅(Hook) 구절**을 배치하세요.
+[AI 음악·사운드 생성 공통 규칙 & 100점 품질 수칙 (기술성 · 창의성 · 작품성 최적화)]
+1. 기술성 (AI 활용 적절성 & 보컬·사운드 구현의 자연스러움):
+   - **구조 메타태그 필수**: AI 작곡 엔진이 기승전결을 자연스럽게 연주하도록 `[Intro]`, `[Verse 1]`, `[Pre-Chorus]`, `[Chorus]`, `[Post-Chorus / Hook]`, `[Verse 2]`, `[Bridge]`, `[Instrumental Drop / Solo]`, `[Final Chorus]`, `[Outro]` 태그와 짧은 영문 연주 지시어(`[Whispered vocal]`, `[Strings swell]`)를 정확히 배치하세요.
+   - **발음·호흡 위화감 제로**: 같은 파트 내 각 줄의 음절 수를 균일하게 맞추고 발음이 뭉개지기 쉬운 겹받침 연속을 피해 실제 가수가 부른 듯 자연스러운 딕션이 나오게 하세요.
+   - **Style / Sound 분리 압축**: Suno `Style of Music` 칸에는 아티스트 실명 없이 **장르 + BPM/리듬 + 주력 악기 + 보컬 질감 + 공간 믹싱**을 120~180자 영문 키워드로 압축하고, Udio `Prompt` 칸에는 세부 프로덕션 질감을 자연어 영문으로 서술하세요.
+2. 창의성 (주제 해석의 참신성 & 사운드 표현의 독창성):
+   - 흔하고 상투적인 가사 표현을 피하고 구체적인 사물·시간·감각 장면을 가사에 녹이며, 도입 5초 사운드 시그니처와 예상치 못한 편곡 변주(브레이크·정적 후 드롭)로 독창성을 확보하세요.
+3. 작품성 (곡 완성도 · 메시지 전달력 · 테마/공간 분위기 매력도):
+   - 곡 전체를 관통하는 선명한 감정선과 한 번 들으면 기억되는 후렴 첫 줄(Killing Hook)로 메시지를 전달하고, 주제가 담고 있는 계절·장소·브랜드 고유의 공기감과 매력이 악기 편성과 화성 진행에 생생히 느껴지게 설계하세요.
 4. 분할 복사 호환 (`### TRACK n`):
-   - 여러 버전(메인 트랙, 숏폼 15초 훅 버전, 인스트루멘탈/리믹스 버전)을 제시할 때는 `### TRACK 1`, `### TRACK 2` 머리줄을 쓰고 사람용 참고 메모는 `NOTE:` 줄로 분리하세요.
+   - 트랙별 프롬프트는 `### TRACK 1`, `### TRACK 2` 머리줄을 사용하고 사람용 설정 팁은 `NOTE:` 줄로 분리하세요.
 
 [출력 형식 — 스튜디오 분할 도우미 호환]
 ```

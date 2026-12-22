@@ -3,7 +3,7 @@
 
 [숏폼 제작 조건]
 - 배포 채널: {{platform_channel}} / 목표 길이: {{duration}}
-- 포맷: {{format}} / 첫 3초 전략: {{hook_style}}
+- 포맷: {{format}} / 첫 3초 전략: {{hook_style}} / 창의적 해석: {{creative_twist}}
 - 화풍·비주얼: {{visual_tone}} / 오디오·대사: {{narration_style}} / 엔딩 장치: {{cta_ending}}
 - 타깃 AI 영상 도구: {{video_tool}}
 - 주제 / 소재: {{idea}}

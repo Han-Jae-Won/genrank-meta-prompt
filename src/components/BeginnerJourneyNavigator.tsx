@@ -56,6 +56,7 @@ export interface BeginnerJourneyNavigatorProps {
   onDownloadSrt: () => void;
   onResetCurrentPack: () => void;
   onOpenWizard: () => void;
+  onOpenPostCopyGuide: () => void;
 }
 
 export default function BeginnerJourneyNavigator({
@@ -87,6 +88,7 @@ export default function BeginnerJourneyNavigator({
   onDownloadSrt,
   onResetCurrentPack,
   onOpenWizard,
+  onOpenPostCopyGuide,
 }: BeginnerJourneyNavigatorProps) {
   const [minimized, setMinimized] = useState(false);
 
@@ -344,7 +346,18 @@ export default function BeginnerJourneyNavigator({
                     className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs sm:text-sm font-black text-slate-950 shadow-md hover:bg-emerald-400 transition"
                   >
                     <ClipboardPaste className="h-4 w-4" />
-                    <span>복사해 온 AI 답변 바로 꽂고 쪼개기! →</span>
+                    <span>복사해 온 AI 답변 바로 꽂고 자르기! →</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenPostCopyGuide}
+                    className={`inline-flex min-h-[42px] items-center gap-1 rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                      isLight
+                        ? "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
+                        : "border-amber-400/40 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25"
+                    }`}
+                  >
+                    <span>어떻게 쓰는지 그림 다시 보기</span>
                   </button>
                   <button
                     type="button"
@@ -408,7 +421,8 @@ export default function BeginnerJourneyNavigator({
                             <Music className="h-3.5 w-3.5" />
                           )}
                           <span>
-                            ① Style 복사 {trackStyleCopied ? "완료" : ""}
+                            ① 노래 분위기(Style) 복사{" "}
+                            {trackStyleCopied ? "완료" : ""}
                           </span>
                         </button>
                       )}
@@ -469,8 +483,8 @@ export default function BeginnerJourneyNavigator({
                         <Check className="h-4 w-4" />
                         <span>
                           {currentBlock
-                            ? `${currentBlock.kind} ${currentBlock.number} 복사 후 다음 (${safeBlockIdx + 1}/${totalBlocks})`
-                            : "조각 복사하고 다음으로"}
+                            ? `${safeBlockIdx + 1}번 장면 복사 후 다음 (${safeBlockIdx + 1}/${totalBlocks})`
+                            : "장면 복사하고 다음으로"}
                         </span>
                         <ArrowRight className="h-4 w-4" />
                       </button>

@@ -19,6 +19,7 @@ import {
   Share2,
   Sparkles,
   Subtitles,
+  Trophy,
   Wand2,
   X,
 } from "lucide-react";
@@ -35,6 +36,7 @@ import {
   getVariablePlaceholder,
   isPresetActive,
   PRIMARY_LLM_LAUNCHERS,
+  type UniversalContestBooster,
 } from "@/lib/studio-enhancements";
 import {
   extractBlockNotes,
@@ -343,9 +345,9 @@ const WIZARD_BEGINNER_DESCRIPTIONS: Record<
     needsSecondStage: true,
   },
   shortform: {
-    badge: "조회수 특화",
-    easyTitle: "유튜브 쇼츠 · 인스타 릴스 · 틱톡 영상",
-    easySub: "첫 3초 시선 강탈 대본과 AI 영상 생성용 컷 프롬프트를 만들어 줍니다.",
+    badge: "숏폼 & 공모전 영상",
+    easyTitle: "쇼츠 · 릴스 · AI 단편/공모전 영상",
+    easySub: "세로 숏폼부터 가로 16:9 시네마 필름까지, 첫 3초 후킹 대본과 위화감 없는 영상 컷을 짜 줍니다.",
     needsSecondStage: true,
   },
   music_video: {
@@ -406,7 +408,10 @@ export interface BeginnerWizardProps {
   onCopyTrackPart: (part: "style" | "lyrics") => Promise<void>;
   trackStyleCopied?: boolean;
   trackLyricsCopied?: boolean;
+  contestBooster?: UniversalContestBooster;
+  onChangeContestBooster?: (patch: Partial<UniversalContestBooster>) => void;
   onBridgeMusicToMv: (specificTrack?: SplitBlock) => void;
+  onOpenPostCopyGuide?: () => void;
   onDownloadFile: (content: string, filename: string, mime?: string) => void;
   onExitWizard: () => void;
   showToast: (msg: string) => void;
@@ -442,7 +447,10 @@ export default function BeginnerWizard({
   onCopyTrackPart,
   trackStyleCopied = false,
   trackLyricsCopied = false,
+  contestBooster,
+  onChangeContestBooster,
   onBridgeMusicToMv,
+  onOpenPostCopyGuide,
   onDownloadFile,
   onExitWizard,
   showToast,
@@ -486,8 +494,8 @@ export default function BeginnerWizard({
   const wizardStepsMeta = [
     { num: 1 as const, label: "① 무엇을 만들까요?" },
     { num: 2 as const, label: "② 예시·주제 고르기" },
-    { num: 3 as const, label: "③ AI에 복사·실행" },
-    { num: 4 as const, label: "④ 노래·영상 쪼개기" },
+    { num: 3 as const, label: "③ AI에 주문서 넣기" },
+    { num: 4 as const, label: "④ 노래·영상 재료 꺼내기" },
   ];
 
   return (
@@ -930,6 +938,90 @@ export default function BeginnerWizard({
             </div>
           )}
 
+          {/* 마법사 내 범용 공모전 · 심사 100점 부스터 (기술30 · 창의30 · 작품40) */}
+          {contestBooster && onChangeContestBooster && (
+            <div
+              className={`rounded-2xl border-2 p-4 space-y-3 transition ${
+                contestBooster.enabled
+                  ? isLight
+                    ? "border-emerald-400 bg-emerald-50/60"
+                    : "border-emerald-400/50 bg-emerald-950/20"
+                  : isLight
+                    ? "border-slate-200 bg-slate-50"
+                    : "border-slate-800 bg-slate-900/50"
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs sm:text-sm font-extrabold">
+                  <Trophy className="h-4 w-4 text-amber-400 shrink-0" />
+                  <span>
+                    🏆 공모전 출품용인가요? (기술성30 · 창의성30 · 작품성40 고득점 모드)
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChangeContestBooster({ enabled: !contestBooster.enabled })
+                  }
+                  className={`rounded-full px-3.5 py-1 text-xs font-black transition ${
+                    contestBooster.enabled
+                      ? "bg-emerald-500 text-slate-950"
+                      : isLight
+                        ? "border border-slate-300 bg-white text-slate-700"
+                        : "border border-slate-700 bg-slate-950 text-slate-300"
+                  }`}
+                >
+                  {contestBooster.enabled ? "ON 켜짐" : "OFF 켜기"}
+                </button>
+              </div>
+
+              {contestBooster.enabled && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div className="space-y-1">
+                    <label className="block text-xs font-bold">
+                      ✨ 꼭 살리고 싶은 장소·계절·소재 매력 (선택)
+                    </label>
+                    <input
+                      type="text"
+                      value={contestBooster.subjectAppeal}
+                      onChange={(e) =>
+                        onChangeContestBooster({
+                          subjectAppeal: e.target.value,
+                        })
+                      }
+                      placeholder="예: 겨울 섬의 설경·물안개·모닥불 / 봄 벚꽃 골목..."
+                      className={`w-full rounded-xl border px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none ${
+                        isLight
+                          ? "border-slate-300 bg-white text-slate-900"
+                          : "border-slate-700 bg-slate-950 text-white"
+                      }`}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="block text-xs font-bold">
+                      💬 전하고 싶은 한 줄 메시지 (선택)
+                    </label>
+                    <input
+                      type="text"
+                      value={contestBooster.coreMessage}
+                      onChange={(e) =>
+                        onChangeContestBooster({
+                          coreMessage: e.target.value,
+                        })
+                      }
+                      placeholder="예: 추운 계절일수록 사람의 온기가 더 선명해진다"
+                      className={`w-full rounded-xl border px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none ${
+                        isLight
+                          ? "border-slate-300 bg-white text-slate-900"
+                          : "border-slate-700 bg-slate-950 text-white"
+                      }`}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="flex items-center justify-between pt-2">
             <button
               type="button"
@@ -949,7 +1041,7 @@ export default function BeginnerWizard({
               onClick={() => setWizardStep(3)}
               className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-emerald-500 px-6 py-3 text-sm sm:text-base font-black text-slate-950 shadow-lg shadow-emerald-500/25 hover:bg-emerald-400 transition"
             >
-              <span>다음: 프롬프트 완성하기</span>
+              <span>다음: AI 주문서 완성하기</span>
               <ArrowRight className="h-5 w-5" />
             </button>
           </div>
@@ -961,21 +1053,21 @@ export default function BeginnerWizard({
         <section className={`${surfaceCls} p-5 sm:p-7 space-y-6`}>
           <div className="space-y-1">
             <span className="inline-block rounded-full bg-emerald-500/20 px-3 py-0.5 text-xs font-bold text-emerald-400">
-              3단계 / 4단계 · 프롬프트 완성!
+              3단계 / 4단계 · AI 주문서 완성!
             </span>
             <h3
               className={`text-lg sm:text-xl font-black ${
                 isLight ? "text-slate-900" : "text-white"
               }`}
             >
-              🎉 전문가급 프롬프트가 완성되었어요!
+              🎉 AI 작가님에게 줄 주문서가 완성되었어요!
             </h3>
             <p
               className={`text-xs sm:text-sm ${
                 isLight ? "text-slate-600" : "text-slate-300"
               }`}
             >
-              아래 버튼 하나만 누르면 <strong>자동으로 복사되고 AI 사이트가 열립니다.</strong> 열린 창에 붙여넣기(<kbd className="rounded border px-1.5 py-0.5 font-mono text-xs">Ctrl+V</kbd>)만 하세요!
+              아래 초록 버튼 하나만 누르면 <strong>주문서가 자동 복사되고 AI 사이트가 열립니다.</strong> 열린 창에 붙여넣기(<kbd className="rounded border px-1.5 py-0.5 font-mono text-xs">Ctrl+V</kbd>)만 하세요!
             </p>
           </div>
 
@@ -1020,27 +1112,44 @@ export default function BeginnerWizard({
               )}
               <span>
                 {promptCopiedOnce
-                  ? "복사 완료! (다시 복사하기)"
-                  : "새 창 열지 않고 프롬프트만 복사하기"}
+                  ? "주문서 복사 완료! (다시 복사하기)"
+                  : "새 창 열지 않고 주문서만 복사하기"}
               </span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setShowRawPreview((v) => !v)}
-              className={`inline-flex items-center gap-1 text-xs font-semibold ${
-                isLight ? "text-slate-500 hover:text-slate-800" : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <span>
-                완성된 프롬프트 내용 확인하기 ({promptText.length.toLocaleString()}자)
-              </span>
-              {showRawPreview ? (
-                <ChevronUp className="h-4 w-4" />
-              ) : (
-                <ChevronDown className="h-4 w-4" />
+            <div className="flex flex-wrap items-center gap-2">
+              {onOpenPostCopyGuide && (
+                <button
+                  type="button"
+                  onClick={onOpenPostCopyGuide}
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold ${
+                    isLight
+                      ? "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
+                      : "border-amber-400/40 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25"
+                  }`}
+                >
+                  <span>🎬 복사한 뒤 어떻게 쓰나요? (그림 보기)</span>
+                </button>
               )}
-            </button>
+              <button
+                type="button"
+                onClick={() => setShowRawPreview((v) => !v)}
+                className={`inline-flex items-center gap-1 text-xs font-semibold ${
+                  isLight
+                    ? "text-slate-500 hover:text-slate-800"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                <span>
+                  주문서 원문 보기 ({promptText.length.toLocaleString()}자)
+                </span>
+                {showRawPreview ? (
+                  <ChevronUp className="h-4 w-4" />
+                ) : (
+                  <ChevronDown className="h-4 w-4" />
+                )}
+              </button>
+            </div>
           </div>
 
           {showRawPreview && (
@@ -1327,7 +1436,8 @@ export default function BeginnerWizard({
                               <Music className="h-4 w-4" />
                             )}
                             <span>
-                              ① Style 태그만 복사{trackStyleCopied ? " (완료!)" : ""}
+                              ① 노래 분위기(Style 칸) 복사
+                              {trackStyleCopied ? " (완료!)" : ""}
                             </span>
                           </button>
                         )}
@@ -1347,7 +1457,8 @@ export default function BeginnerWizard({
                               <Mic className="h-4 w-4" />
                             )}
                             <span>
-                              ② 가사(Lyrics)만 복사{trackLyricsCopied ? " (완료!)" : ""}
+                              ② 가사(Lyrics 칸) 복사
+                              {trackLyricsCopied ? " (완료!)" : ""}
                             </span>
                           </button>
                         )}

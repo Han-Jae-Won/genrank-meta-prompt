@@ -12,10 +12,17 @@ import {
   serializeUnifiedSession,
 } from "../src/lib/renderer.ts";
 import {
+  evaluateRubricCoverage,
+  evaluateUniversalQualityRubric,
+} from "../src/lib/rubric-checker.ts";
+import {
+  appendUniversalContestBooster,
   applyShareTokenToSession,
   buildMusicToMvBridge,
+  buildVideoToMusicOstBridge,
   collectUserHighlightTerms,
   computeBeginnerJourney,
+  createDefaultContestBooster,
   encodeShareState,
   estimateTokenCount,
   getActiveGeneratorLaunchers,
@@ -35,7 +42,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TEMPLATES_DIR = path.resolve(__dirname, "..", "templates");
 const SUITE = loadSuiteBundleFromDisk(TEMPLATES_DIR);
 
-test("7개 전체 카테고리(통합·숏폼·뮤직비디오·음악·슬로건·네이밍·App/Web)가 미치환 자리표시자 없이 렌더링된다", () => {
+test("7개 전체 범용 카테고리(통합·숏폼/영상·뮤직비디오·음악·슬로건·네이밍·App/Web)가 미치환 자리표시자 없이 렌더링된다", () => {
   assert.equal(SUITE.catalog.packs.length, 7);
   for (const packMeta of SUITE.catalog.packs) {
     const bundle = SUITE.packs[packMeta.id];
@@ -400,6 +407,79 @@ test("생초보 진행 상태 및 다음 단계 도우미(computeBeginnerJourney
   assert.equal(sloganDone.totalStages, 3);
   assert.equal(sloganDone.currentStage, 3);
   assert.equal(sloganDone.isAllComplete, true);
+});
+
+test("전 카테고리 범용 100점 품질 진단기(기술성30·창의성30·작품성40) 및 범용 공모전 부스터·OST 연동이 정상 동작한다", () => {
+  const session = createDefaultUnifiedSession(SUITE);
+  session.pack_states.shortform.values.platform_channel = "cinema_contest_16_9";
+  session.pack_states.shortform.values.creative_twist = "perspective_flip";
+  session.pack_states.shortform.values.idea = "겨울 섬 가로수길에서 발견한 작은 온기";
+
+  const booster = createDefaultContestBooster();
+  booster.enabled = true;
+  booster.subjectAppeal = "새벽 물안개와 눈 덮인 가로수길, 밤 모닥불의 온도 대비";
+  booster.coreMessage = "차가운 계절일수록 사람의 온기가 더 선명해진다";
+
+  // 1) 영상/음악/카피 전 카테고리 범용 30+30+40 = 100점 진단 검증
+  const videoRubric = evaluateUniversalQualityRubric({
+    packId: "shortform",
+    values: session.pack_states.shortform.values,
+    boosterEnabled: true,
+    subjectAppeal: booster.subjectAppeal,
+    coreMessage: booster.coreMessage,
+  });
+  assert.equal(videoRubric.totalPoints, 100);
+  assert.deepEqual(
+    videoRubric.axes.map((a) => a.points),
+    [30, 30, 40]
+  );
+  assert.ok(videoRubric.checklist.length >= 5);
+
+  const musicRubric = evaluateUniversalQualityRubric({
+    packId: "music",
+    values: session.pack_states.music.values,
+  });
+  assert.equal(musicRubric.totalPoints, 100);
+  assert.deepEqual(
+    musicRubric.axes.map((a) => a.points),
+    [30, 30, 40]
+  );
+
+  // 2) 범용 공모전 부스터 동적 프롬프트 결합 검증 (OFF일 땐 원본 그대로, ON일 땐 심사기준+출품서 결합)
+  const basePrompt = renderPrompt(
+    SUITE.packs.shortform,
+    "oneshot",
+    session.pack_states.shortform.values
+  );
+  assert.equal(
+    appendUniversalContestBooster(basePrompt, { ...booster, enabled: false }),
+    basePrompt
+  );
+  const boostedPrompt = appendUniversalContestBooster(basePrompt, booster);
+  assert.ok(boostedPrompt.includes("기술성 (30점)"));
+  assert.ok(boostedPrompt.includes("창의성 (30점)"));
+  assert.ok(boostedPrompt.includes("작품성 (40점)"));
+  assert.ok(boostedPrompt.includes(booster.subjectAppeal));
+  assert.ok(boostedPrompt.includes(booster.coreMessage));
+  assert.ok(boostedPrompt.includes("출품 신청서"));
+
+  // 3) 범용 영상 → 음악 탭 시네마틱 OST 연동 브릿지 검증
+  const ostVals = buildVideoToMusicOstBridge(
+    SUITE,
+    session,
+    "shortform",
+    booster
+  );
+  assert.equal(ostVals.song_structure, "mv_cinematic_arc");
+  assert.ok(ostVals.theme.includes("새벽 물안개"));
+
+  // 4) 도움말 키워드 검색 검증
+  const contestHits = searchHelpKb(
+    SUITE.helpKb,
+    "공모전 기술성 창의성 작품성 부스터"
+  );
+  assert.ok(contestHits.length >= 1);
+  assert.equal(contestHits[0].id, "universal_contest_quality_100");
 });
 
 test("통합 세션(v2) 직렬화/역직렬화 및 하위호환(v1) 파싱이 작동한다", () => {
