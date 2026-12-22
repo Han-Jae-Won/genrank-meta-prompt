@@ -26,6 +26,7 @@ import {
   Link2,
   ListChecks,
   Lock,
+  Map as MapIcon,
   Moon,
   Music,
   Mic,
@@ -46,6 +47,9 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import BeginnerWizard, {
+  BeginnerVisualDiagram,
+} from "@/components/BeginnerWizard";
 import StructuredPromptViewer from "@/components/StructuredPromptViewer";
 import {
   diagnoseContext,
@@ -92,10 +96,12 @@ import {
 const LEGACY_STORAGE_KEY = "integrated_creative_meta_prompt_v2";
 const WORKSPACE_STORE_KEY = "integrated_creative_workspace_store_v1";
 const THEME_STORAGE_KEY = "integrated_creative_theme_v1";
+const WIZARD_STORAGE_KEY = "integrated_creative_wizard_mode_v1";
 
 type MainTab = "oneshot" | "steps" | "splitter";
 type PromptViewMode = "structured" | "raw";
 type StudioTheme = "dark" | "light";
+type HelpModalTab = "diagram" | "faq";
 
 const SAMPLE_SPLITTER_TEXT = `AI가 생성한 멀티 블록 예시입니다. (SHOT / TRACK / OPTION / TASK 모두 자동 인식)
 
@@ -138,6 +144,7 @@ export default function PromptStudio({
   const [hydrated, setHydrated] = useState(false);
   const [theme, setTheme] = useState<StudioTheme>("dark");
   const [isScrolled, setIsScrolled] = useState(false);
+  const [wizardMode, setWizardMode] = useState(false);
 
   const [mainTab, setMainTab] = useState<MainTab>("oneshot");
   const [oneshotMode, setOneshotMode] = useState<"oneshot" | "master">(
@@ -171,6 +178,7 @@ export default function PromptStudio({
 
   // 도움말 모달
   const [helpOpen, setHelpOpen] = useState<boolean>(false);
+  const [helpTab, setHelpTab] = useState<HelpModalTab>("diagram");
   const [helpQuery, setHelpQuery] = useState<string>("");
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
@@ -232,6 +240,11 @@ export default function PromptStudio({
         document.documentElement.dataset.theme = savedTheme;
       } else {
         document.documentElement.dataset.theme = "dark";
+      }
+
+      const savedWizard = window.localStorage.getItem(WIZARD_STORAGE_KEY);
+      if (savedWizard === "1") {
+        setWizardMode(true);
       }
 
       let initialStore: WorkspaceStore | null = null;
@@ -556,7 +569,21 @@ export default function PromptStudio({
     setAddingPreset(false);
   };
 
+  const setWizardActive = (active: boolean) => {
+    setWizardMode(active);
+    try {
+      window.localStorage.setItem(WIZARD_STORAGE_KEY, active ? "1" : "0");
+    } catch {
+      // 무시
+    }
+    if (active) {
+      setMainTab("oneshot");
+      setOneshotMode("oneshot");
+    }
+  };
+
   const toggleEasyMode = (easy: boolean) => {
+    setWizardActive(false);
     updateSession((prev) => ({ ...prev, easy_mode: easy }));
     if (easy && mainTab === "steps") {
       setMainTab("oneshot");
@@ -1029,11 +1056,11 @@ export default function PromptStudio({
 
   // 도움말 모달 열릴 때 검색창 자동 포커스
   useEffect(() => {
-    if (helpOpen) {
+    if (helpOpen && helpTab === "faq") {
       const t = setTimeout(() => helpSearchInputRef.current?.focus(), 40);
       return () => clearTimeout(t);
     }
-  }, [helpOpen]);
+  }, [helpOpen, helpTab]);
 
   // 전역 키보드 단축키 (Ctrl/Cmd+Enter, Ctrl/Cmd+K, Escape, 분할 도우미 ↑/↓/Enter)
   useEffect(() => {
@@ -1189,9 +1216,23 @@ export default function PromptStudio({
               >
                 <button
                   type="button"
+                  onClick={() => setWizardActive(true)}
+                  className={`rounded-lg px-2.5 py-1.5 text-xs font-bold flex items-center gap-1 transition ${
+                    wizardMode
+                      ? "bg-amber-400 text-slate-950 shadow-sm"
+                      : isLight
+                        ? "text-slate-600 hover:text-slate-900"
+                        : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>초보자 마법사</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => toggleEasyMode(true)}
                   className={`rounded-lg px-2.5 py-1.5 text-xs font-bold flex items-center gap-1 transition ${
-                    session.easy_mode
+                    !wizardMode && session.easy_mode
                       ? "bg-emerald-500 text-slate-950 shadow-sm"
                       : isLight
                         ? "text-slate-600 hover:text-slate-900"
@@ -1205,7 +1246,7 @@ export default function PromptStudio({
                   type="button"
                   onClick={() => toggleEasyMode(false)}
                   className={`rounded-lg px-2.5 py-1.5 text-xs font-bold flex items-center gap-1 transition ${
-                    !session.easy_mode
+                    !wizardMode && !session.easy_mode
                       ? "bg-indigo-600 text-white shadow-sm"
                       : isLight
                         ? "text-slate-600 hover:text-slate-900"
@@ -1216,6 +1257,23 @@ export default function PromptStudio({
                   <span>상세 모드</span>
                 </button>
               </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setHelpTab("diagram");
+                  setHelpOpen(true);
+                }}
+                title="초보자용 한장 그림 도식 가이드 열기"
+                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                  isLight
+                    ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                    : "border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25"
+                }`}
+              >
+                <MapIcon className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">한장 그림</span>
+              </button>
 
               <button
                 type="button"
@@ -1233,7 +1291,10 @@ export default function PromptStudio({
 
               <button
                 type="button"
-                onClick={() => setHelpOpen(true)}
+                onClick={() => {
+                  setHelpTab("faq");
+                  setHelpOpen(true);
+                }}
                 title="인텔리전스 도움말 & 단축키 (Ctrl+K)"
                 className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
                   isLight
@@ -1306,37 +1367,127 @@ export default function PromptStudio({
             </div>
           </div>
 
-          {/* 1단계: 무엇을 만들까요? (7개 통합 카테고리 탭) */}
-          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5">
-            {catalog.packs.map((p) => {
-              const selected = p.id === activePackId;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => selectPack(p.id)}
-                  className={`shrink-0 rounded-xl border px-3 sm:px-3.5 font-bold transition flex items-center gap-1.5 ${
-                    isScrolled
-                      ? "min-h-[36px] py-1 text-xs"
-                      : "min-h-[40px] py-1.5 text-xs sm:text-sm"
-                  } ${
-                    selected
-                      ? "border-indigo-500 bg-indigo-600 text-white shadow-md shadow-indigo-600/25"
-                      : isLight
-                        ? "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-400 hover:bg-white"
-                        : "border-slate-800 bg-slate-900/90 text-slate-300 hover:border-slate-600 hover:text-white"
-                  }`}
-                >
-                  <span>{p.shortName}</span>
-                </button>
-              );
-            })}
-          </div>
+          {/* 1단계: 무엇을 만들까요? (마법사 모드에서는 숨겨 심플한 헤더 유지) */}
+          {!wizardMode && (
+            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5">
+              {catalog.packs.map((p) => {
+                const selected = p.id === activePackId;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => selectPack(p.id)}
+                    className={`shrink-0 rounded-xl border px-3 sm:px-3.5 font-bold transition flex items-center gap-1.5 ${
+                      isScrolled
+                        ? "min-h-[36px] py-1 text-xs"
+                        : "min-h-[40px] py-1.5 text-xs sm:text-sm"
+                    } ${
+                      selected
+                        ? "border-indigo-500 bg-indigo-600 text-white shadow-md shadow-indigo-600/25"
+                        : isLight
+                          ? "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-400 hover:bg-white"
+                          : "border-slate-800 bg-slate-900/90 text-slate-300 hover:border-slate-600 hover:text-white"
+                    }`}
+                  >
+                    <span>{p.shortName}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </header>
 
       {/* 본문 (모바일 하단 플로팅 바 여백 pb-24 확보) */}
       <main className="mx-auto w-full max-w-[1560px] flex-1 px-4 py-4 pb-24 lg:pb-8 sm:px-6 space-y-4">
+        {wizardMode ? (
+          <BeginnerWizard
+            packs={catalog.packs}
+            activePackId={activePackId}
+            activePackMeta={activePackMeta}
+            activeManifest={activeManifest}
+            values={packState.values}
+            easyVariables={(() => {
+              const easySet = new Set(activePackMeta.easyVariables);
+              const found = activeManifest.variables.filter((v) =>
+                easySet.has(v.id)
+              );
+              return found.length > 0
+                ? found
+                : activeManifest.variables.slice(0, 3);
+            })()}
+            promptText={finalPromptText}
+            splitterText={packState.blocks_output}
+            parsedBlocks={parsedBlocks}
+            selectedBlockIdx={safeBlockIdx}
+            doneSet={doneSet}
+            sampleSplitterText={SAMPLE_SPLITTER_TEXT}
+            isLight={isLight}
+            onSelectPack={selectPack}
+            onApplyPreset={applyPreset}
+            onChangeVariable={setVariableValue}
+            onCopyPrompt={handleCopyPrompt}
+            onCopyAndLaunchAi={handleCopyAndLaunchAi}
+            onSyncTopicAcrossPacks={syncTopicAcrossAllPacks}
+            onSetSplitterText={setSplitterText}
+            onSelectBlockIdx={setSelectedBlockIdx}
+            onCopyCurrentBlock={copyCurrentBlock}
+            onCopyTrackPart={copyTrackPart}
+            onDownloadFile={downloadTextFile}
+            onExitWizard={() => setWizardActive(false)}
+            showToast={showToast}
+          />
+        ) : (
+          <>
+            {/* 초보자 원클릭 마법사 & 한장 그림 안내 배너 (쉬운 3클릭 모드에서 표시) */}
+            {session.easy_mode && (
+              <section
+                className={`rounded-2xl border px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 ${
+                  isLight
+                    ? "border-amber-300 bg-gradient-to-r from-amber-50 via-emerald-50/60 to-indigo-50"
+                    : "border-amber-400/30 bg-gradient-to-r from-amber-950/30 via-emerald-950/20 to-indigo-950/30"
+                }`}
+              >
+                <div className="flex items-center gap-2 text-xs sm:text-sm">
+                  <span className="text-lg">🌱</span>
+                  <span className="font-bold">
+                    처음이라 화면이 어렵게 느껴지시나요?
+                  </span>
+                  <span
+                    className={`hidden md:inline text-xs ${
+                      isLight ? "text-slate-600" : "text-slate-300"
+                    }`}
+                  >
+                    복잡한 메뉴를 모두 숨기고 한 단계씩 큰 카드로 안내해 드립니다!
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHelpTab("diagram");
+                      setHelpOpen(true);
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                      isLight
+                        ? "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
+                        : "border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"
+                    }`}
+                  >
+                    <MapIcon className="h-3.5 w-3.5 text-emerald-400" />
+                    <span>한장 그림 가이드</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setWizardActive(true)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 py-1.5 text-xs font-black text-slate-950 shadow-sm hover:bg-amber-300 transition"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>초보자 마법사로 쉽게 만들기 →</span>
+                  </button>
+                </div>
+              </section>
+            )}
         {/* 다중 프로젝트 슬롯 & 안전한 초기화 관리 바 */}
         <section
           className={`rounded-2xl border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 ${
@@ -2880,9 +3031,12 @@ export default function PromptStudio({
             )}
           </section>
         </div>
+          </>
+        )}
       </main>
 
-      {/* 📱 모바일 전용 하단 고정 플로팅 복사 액션 바 (lg 미만에서만 노출) */}
+      {/* 📱 모바일 전용 하단 고정 플로팅 복사 액션 바 (마법사 모드가 아닐 때 lg 미만에서만 노출) */}
+      {!wizardMode && (
       <div
         className={`lg:hidden fixed bottom-0 inset-x-0 z-40 border-t px-4 py-2.5 backdrop-blur-md flex items-center justify-between gap-2 ${
           isLight
@@ -2934,6 +3088,7 @@ export default function PromptStudio({
           </button>
         )}
       </div>
+      )}
 
       {/* 💡 인텔리전스 도움말 센터 모달 (ESC 닫기 · autoFocus · 단축키 요약 + 검색) */}
       {helpOpen && (
@@ -2990,7 +3145,63 @@ export default function PromptStudio({
             </div>
 
             <div className="p-5 space-y-4 overflow-y-auto">
-              {/* 키보드 단축키 & 편의 기능 빠른 요약 카드 */}
+              {/* 도움말 상단 탭 전환: 한장 그림 도식 vs 노하우 FAQ 검색 */}
+              <div
+                className={`grid grid-cols-2 gap-1.5 rounded-xl border p-1 ${
+                  isLight
+                    ? "border-slate-200 bg-slate-100"
+                    : "border-slate-800 bg-slate-950"
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => setHelpTab("diagram")}
+                  className={`rounded-lg py-2 px-3 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition ${
+                    helpTab === "diagram"
+                      ? "bg-emerald-500 text-slate-950 shadow-xs"
+                      : isLight
+                        ? "text-slate-600 hover:text-slate-900"
+                        : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  <MapIcon className="h-4 w-4" />
+                  <span>초보자 한장 그림 도식</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHelpTab("faq")}
+                  className={`rounded-lg py-2 px-3 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition ${
+                    helpTab === "faq"
+                      ? "bg-indigo-600 text-white shadow-xs"
+                      : isLight
+                        ? "text-slate-600 hover:text-slate-900"
+                        : "text-slate-300 hover:text-white"
+                  }`}
+                >
+                  <Search className="h-4 w-4" />
+                  <span>노하우 FAQ 검색 &amp; 단축키</span>
+                </button>
+              </div>
+
+              {helpTab === "diagram" ? (
+                <BeginnerVisualDiagram
+                  packs={catalog.packs}
+                  activePackId={activePackId}
+                  isLight={isLight}
+                  onSelectPack={(pid) => {
+                    selectPack(pid);
+                    setHelpOpen(false);
+                    showToast("선택한 카테고리로 이동했습니다!");
+                  }}
+                  onStartWizard={() => {
+                    setWizardActive(true);
+                    setHelpOpen(false);
+                    showToast("✨ 초보자 안내 마법사를 시작합니다!");
+                  }}
+                />
+              ) : (
+                <>
+                  {/* 키보드 단축키 & 편의 기능 빠른 요약 카드 */}
               <div
                 className={`rounded-xl border p-3.5 text-xs space-y-2 ${
                   isLight
@@ -3115,6 +3326,8 @@ export default function PromptStudio({
                   ))
                 )}
               </div>
+                </>
+              )}
             </div>
           </div>
         </div>

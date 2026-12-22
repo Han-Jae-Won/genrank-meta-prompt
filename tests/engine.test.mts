@@ -260,6 +260,10 @@ test("인텔리전스 도움말 진단(diagnoseContext) 및 갱신된 키워드 
   const shortcutHits = searchHelpKb(SUITE.helpKb, "단축키 라이트 다크 테마");
   assert.ok(shortcutHits.length >= 1);
   assert.equal(shortcutHits[0].id, "shortcuts_and_theme");
+
+  const wizardHits = searchHelpKb(SUITE.helpKb, "마법사 한장 그림 도식");
+  assert.ok(wizardHits.length >= 1);
+  assert.equal(wizardHits[0].id, "beginner_wizard_diagram");
 });
 
 test("통합 세션(v2) 직렬화/역직렬화 및 하위호환(v1) 파싱이 작동한다", () => {
