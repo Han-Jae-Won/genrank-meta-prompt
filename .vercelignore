@@ -1,0 +1,14 @@
+node_modules
+.next
+.venv
+venv
+dist
+build
+__pycache__
+*.spec
+*.exe
+*.zip
+/creative-prompt-studio-1.0.apk
+desktop
+android
+tests

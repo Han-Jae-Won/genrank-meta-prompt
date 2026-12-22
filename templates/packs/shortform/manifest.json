@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "name": "숏폼 영상 메타 프롬프트 생성기",
+  "variables": [
+    {
+      "id": "platform_channel",
+      "label": "배포 채널",
+      "type": "select",
+      "default": "shorts_reels",
+      "options": [
+        {"value": "shorts_reels", "label": "유튜브 쇼츠 & 인스타 릴스 겸용 (9:16)", "prompt": "유튜브 쇼츠 및 인스타그램 릴스 동시 업로드용 9:16 세로 포맷"},
+        {"value": "reels_tiktok", "label": "인스타 릴스 & 틱톡 (빠른 템포 9:16)", "prompt": "인스타그램 릴스 및 틱톡 알고리즘에 맞춘 초고속 컷 전환 9:16 세로 포맷"},
+        {"value": "youtube_shorts", "label": "유튜브 쇼츠 (완주율·루프 중심 9:16)", "prompt": "유튜브 쇼츠 평균 시청 지속시간과 무한 루프 재시청에 최적화한 9:16 세로 포맷"}
+      ]
+    },
+    {
+      "id": "duration",
+      "label": "목표 영상 길이",
+      "type": "select",
+      "default": "30s",
+      "options": [
+        {"value": "15s", "label": "15초 내외 (초압축 임팩트 · 약 3컷)", "prompt": "총 15초 내외 (5초~6초 클립 3컷 구성)"},
+        {"value": "30s", "label": "30초 내외 (황금 밸런스 · 약 5컷)", "prompt": "총 30초 내외 (6초 클립 5컷 또는 8초 클립 4컷 구성)"},
+        {"value": "45s", "label": "45초 내외 (스토리·정보형 · 약 6~7컷)", "prompt": "총 45초 내외 (6~8초 클립 6~7컷 구성)"},
+        {"value": "60s", "label": "60초 꽉 찬 미니 드라마/스토리 (약 8컷)", "prompt": "총 60초 내외 (8초 클립 7~8컷 구성)"}
+      ]
+    },
+    {
+      "id": "format",
+      "label": "숏폼 포맷",
+      "type": "select",
+      "default": "mini_drama",
+      "options": [
+        {"value": "mini_drama", "label": "반전 공감 미니 드라마·상황극", "prompt": "일상 공감 상황에서 시작해 예상 못 한 반전으로 끝나는 미니 상황극"},
+        {"value": "problem_solution", "label": "문제 직격 → 쾌감 해결 (제품/서비스 브랜딩)", "prompt": "광고 티를 빼고 누구나 겪는 짜증 나는 순간을 첫 2초에 보여준 뒤 극적으로 해결하는 포맷"},
+        {"value": "fast_info", "label": "상식 파괴·꿀팁 스토리텔링", "prompt": "기존 통념을 뒤집는 질문으로 시작해 핵심 인사이트 3가지를 시각적으로 꽂아주는 포맷"},
+        {"value": "cinematic_mood", "label": "감성 시네마틱 브이로그·비주얼 필름", "prompt": "대사를 최소화하고 압도적 미장센, 사운드 효과(ASMR), 자막 여운으로 저장·공유를 부르는 포맷"}
+      ]
+    },
+    {
+      "id": "hook_style",
+      "label": "첫 3초 후킹 전략",
+      "type": "select",
+      "default": "shock_question",
+      "options": [
+        {"value": "shock_question", "label": "충격 대사·결말 선공개 (In Media Res)", "prompt": "배경 설명 없이 가장 극적인 클라이맥스 장면이나 당황스러운 한 마디 대사로 0.5초 만에 시작"},
+        {"value": "visual_contrast", "label": "강렬한 시각 대비 (Before/After·기묘한 장면)", "prompt": "설명 없이도 눈을 뗄 수 없는 극단적 시각 대비나 기묘한 구도로 첫 프레임을 장악"},
+        {"value": "myth_bust", "label": "통념 부정 ('아직도 이렇게 하세요?')", "prompt": "시청자가 당연히 맞다고 믿던 습관을 정면으로 뒤집어 끝까지 안 보고는 못 배기게 유도"}
+      ]
+    },
+    {
+      "id": "video_tool",
+      "label": "타깃 AI 영상 생성 도구",
+      "type": "select",
+      "default": "veo",
+      "options": [
+        {"value": "veo", "label": "Google Veo (네이티브 대사·오디오 + 8초 시네마틱)", "prompt": "Google Veo (영문 시각 묘사 + 자연스러운 대사 및 현장 오디오 동시 생성, 8초 단위 컷)"},
+        {"value": "kling", "label": "Kling AI (역동적 인물 모션 + 감정 연기 강점)", "prompt": "Kling AI (피사체 물리 움직임, 세밀한 표정 변화, 시작→끝 모션 궤적 중심 5~8초 프롬프트)"},
+        {"value": "runway", "label": "Runway Gen-3/Gen-4 (카메라 워킹·스타일 연출)", "prompt": "Runway (명확한 카메라 렌즈·무빙 지시어 + 조명·질감 스타일 중심 5~10초 프롬프트)"},
+        {"value": "sora", "label": "OpenAI Sora (복합 공간·물리 세계 시뮬레이션)", "prompt": "OpenAI Sora (공간 깊이감, 빛의 반사, 환경 상호작용이 살아있는 시네마틱 서술형 프롬프트)"}
+      ]
+    },
+    {
+      "id": "idea",
+      "label": "숏폼 주제 또는 홍보할 내용",
+      "type": "text",
+      "multiline": true,
+      "default": "",
+      "empty_prompt": "별도 주제는 정하지 않았습니다. 지금 조회수와 공유가 가장 잘 터질 신선한 소재를 직접 제안해 주세요."
+    }
+  ],
+  "oneshot": {
+    "id": "oneshot",
+    "title": "⚡ 숏폼 원샷 프롬프트 (3초 훅 기획 → 초 단위 대본 → AI 영상 컷 일괄)",
+    "file": "oneshot.md",
+    "description": "한 번의 요청으로 첫 3초 훅 설계, 무한 루프 초 단위 대본, 캐릭터 DNA, 그리고 AI 영상 도구에 바로 넣을 컷별 프롬프트(`### SHOT n`)까지 한 번에 완성합니다.",
+    "inputs": []
+  },
+  "master": {
+    "id": "master",
+    "title": "🧭 숏폼 대화형 올인원 (1~4단계 확인하며 완성)",
+    "file": "master.md",
+    "description": "AI가 기획안 3개 추천부터 대본, 검토, 영상 컷 변환까지 한 단계씩 멈추며 제 선택을 받아 진행합니다.",
+    "inputs": []
+  },
+  "steps": [
+    {
+      "id": "hook_concept",
+      "order": 1,
+      "title": "1. 첫 3초 훅 & 기획안 3개",
+      "file": "steps/01_hook_concept.md",
+      "description": "스크롤을 멈추는 첫 3초 훅과 마지막 무한 루프 장치가 살아있는 숏폼 기획안 3개를 비교 채점합니다.",
+      "inputs": []
+    },
+    {
+      "id": "beat_script",
+      "order": 2,
+      "title": "2. 초 단위 비트 대본 & 캐릭터 DNA",
+      "file": "steps/02_beat_script.md",
+      "description": "고른 기획안으로 0~3초 훅, 중반 텐션 전환, 엔딩 루프가 맞물리는 초 단위 대본과 영문 Character DNA를 작성합니다.",
+      "inputs": [
+        {"id": "chosen_short_concept", "label": "1단계에서 고른 숏폼 기획안", "optional": false}
+      ]
+    },
+    {
+      "id": "review_polish",
+      "order": 3,
+      "title": "3. 이탈 구간 진단 & 도파민 압축 수정",
+      "file": "steps/03_review_polish.md",
+      "description": "시청자가 스와이프해 버릴 지루한 1초를 찾아 도려내고, 대사와 반전을 더 쫀쫀하게 압축한 수정본을 만듭니다.",
+      "inputs": [
+        {"id": "draft_short_script", "label": "2단계 초안 대본 & DNA", "optional": false}
+      ]
+    },
+    {
+      "id": "video_shots",
+      "order": 4,
+      "title": "4. AI 영상 도구용 컷 프롬프트 (### SHOT n)",
+      "file": "steps/04_video_shots.md",
+      "description": "확정 대본을 선택한 AI 영상 도구에 바로 붙여넣을 수 있는 컷별 영문 프롬프트로 변환합니다. ([분할 도우미] 탭 연동)",
+      "inputs": [
+        {"id": "final_short_script", "label": "확정된 대본 및 Character DNA", "optional": false}
+      ]
+    }
+  ]
+}

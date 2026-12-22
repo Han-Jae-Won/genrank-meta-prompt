@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "name": "네이밍·브랜드명 메타 프롬프트 생성기",
+  "variables": [
+    {
+      "id": "naming_target",
+      "label": "네이밍 대상",
+      "type": "select",
+      "default": "app_service",
+      "options": [
+        {"value": "app_service", "label": "모바일 앱 · 웹 서비스 · SaaS · 스타트업", "prompt": "앱 아이콘 아래·검색창·입소문에 최적화된 디지털 프로덕트/스타트업 네이밍"},
+        {"value": "product_store", "label": "실물 제품 · F&B 메뉴 · 오프라인 매장/브랜드", "prompt": "간판·패키지 라벨·주문할 때 발음과 시각적 조형미가 뛰어난 브랜드/매장 네이밍"},
+        {"value": "channel_ip", "label": "유튜브 채널 · 뉴스레터 · 콘텐츠 IP · 캠페인", "prompt": "한 번 들으면 채널 성격이 직관적으로 떠오르고 검색 중복이 없는 미디어/콘텐츠 IP 네이밍"}
+      ]
+    },
+    {
+      "id": "lang_style",
+      "label": "언어·조어 스타일",
+      "type": "select",
+      "default": "ko_en_hybrid",
+      "options": [
+        {"value": "ko_en_hybrid", "label": "한글·영문 모두 세련된 글로벌 조어 (토스·노션·컬리형)", "prompt": "한글로 부르기 쉽고 영문 알파벳 표기(도메인/로고)도 깔끔하게 떨어지는 네이밍"},
+        {"value": "pure_korean_sensory", "label": "순우리말·감각적 일상어 재발견 (당근·오늘의집·숨고형)", "prompt": "누구나 아는 친근한 한국어 단어나 의성어/의태어를 비틀어 단번에 기억시키는 네이밍"},
+        {"value": "witty_compound", "label": "직관적 합성어·축약어 (배달의민족·야놀자·직방형)", "prompt": "무엇을 하는 곳인지 이름 자체에 재치 있게 박혀 있는 직관적 합성 네이밍"},
+        {"value": "all_styles", "label": "순우리말·영문조어·합성어 전방위 비교 (추천)", "prompt": "순우리말형, 감각적 영문 조어형, 직관 합성어형, 상징 메타포형을 골고루 도출해 비교"}
+      ]
+    },
+    {
+      "id": "syllable_len",
+      "label": "음절 길이 선호",
+      "type": "select",
+      "default": "short_2_3",
+      "options": [
+        {"value": "short_2_3", "label": "2~3음절 초단문 (앱 아이콘·호명 최강)", "prompt": "한글 기준 2~3글자(영문 4~7자) 이내의 짧고 타격감 있는 길이"},
+        {"value": "medium_3_5", "label": "3~5음절 리듬형 (스토리·위트 표현 유리)", "prompt": "한글 기준 3~5글자 내외로 리듬감과 의미를 함께 담는 길이"}
+      ]
+    },
+    {
+      "id": "vibe",
+      "label": "이름의 첫인상(어감)",
+      "type": "select",
+      "default": "modern_friendly",
+      "options": [
+        {"value": "modern_friendly", "label": "가볍고 친근하며 똑똑한 어감 (파열음·경쾌한 모음)", "prompt": "부담 없이 매일 부르기 좋고 경쾌하며 스마트한 어감"},
+        {"value": "warm_craft", "label": "다정하고 정성스러운 어감 (부드러운 울림소리 ㄴ·ㅁ·ㄹ)", "prompt": "입안에서 부드럽게 굴러가며 온기와 신뢰를 주는 울림소리 중심 어감"},
+        {"value": "witty_memorable", "label": "한 번 들으면 절대 안 잊히는 톡 쏘는 어감", "prompt": "의외의 단어 조합이나 말맛으로 단 한 번만 들어도 각인되는 강렬한 어감"},
+        {"value": "premium_minimal", "label": "절제되고 고급스러운 미니멀 어감", "prompt": "시각적 좌우 균형과 발음의 여백이 살아있는 모던 프리미엄 어감"}
+      ]
+    },
+    {
+      "id": "concept_desc",
+      "label": "무엇을 하는 브랜드/서비스인가요? (핵심 특징·타깃)",
+      "type": "text",
+      "multiline": true,
+      "default": "",
+      "empty_prompt": "아직 세부 업종을 적지 않았습니다. 일상에서 자주 쓰이는 매력적인 신규 서비스 시나리오를 설정해 네이밍 도출과 검증을 진행해 주세요."
+    }
+  ],
+  "oneshot": {
+    "id": "oneshot",
+    "title": "⚡ 네이밍 원샷 프롬프트 (5대 조어 전략 15선 → 발음/검색/도메인 검증 → TOP 3 브랜드 키트)",
+    "file": "oneshot.md",
+    "description": "흔한 '-토피아/-솔루션/스마트-' 식상한 이름을 배제하고, 언어학 발음·검색 고유성·영문 표기까지 검증된 브랜드 네이밍과 슬로건 세트를 한 번에 완성합니다.",
+    "inputs": []
+  },
+  "master": {
+    "id": "master",
+    "title": "🧭 네이밍 대화형 올인원 (전략 축 → 후보 도출 → 리스크 검증 → 브랜드 스토리)",
+    "file": "master.md",
+    "description": "네이밍 방향을 먼저 고른 뒤 후보군을 뽑고, 발음·상표·검색 리스크 검증을 거쳐 최종 이름과 브랜드 스토리를 완성합니다.",
+    "inputs": []
+  },
+  "steps": [
+    {
+      "id": "naming_axis",
+      "order": 1,
+      "title": "1. 경쟁사 네이밍 패턴 분석 & 차별화 조어 축 4가지",
+      "file": "steps/01_naming_axis.md",
+      "description": "동종 업계의 흔한 이름 공식(피해야 할 접미사)을 발라내고 우리만의 네이밍 방향 4가지를 세웁니다.",
+      "inputs": []
+    },
+    {
+      "id": "name_candidates",
+      "order": 2,
+      "title": "2. 전략별 네이밍 후보 16선 도출",
+      "file": "steps/02_name_candidates.md",
+      "description": "4가지 조어 축별로 각 4개씩 총 16개의 한글명·영문 표기·어원·첫인상 후보를 도출합니다.",
+      "inputs": [
+        {"id": "chosen_naming_axis", "label": "1단계 네이밍 전략 분석 결과", "optional": false}
+      ]
+    },
+    {
+      "id": "linguistic_audit",
+      "order": 3,
+      "title": "3. 전화 발음·검색 고유성·도메인/상표 리스크 검증 (### OPTION n)",
+      "file": "steps/03_linguistic_audit.md",
+      "description": "후보들 중 일반명사와 섞여 검색이 안 되거나 발음이 헷갈리는 이름을 걸러내고 최정예 TOP 3를 선발합니다.",
+      "inputs": [
+        {"id": "raw_name_list", "label": "2단계 네이밍 후보 목록", "optional": false}
+      ]
+    },
+    {
+      "id": "brand_story_kit",
+      "order": 4,
+      "title": "4. 최종 브랜드 네이밍 스토리 · 태그라인 · 로고/도메인 가이드",
+      "file": "steps/04_brand_story_kit.md",
+      "description": "최종 선택한 이름에 생명력을 불어넣는 브랜드 소개 스토리, 짝꿍 슬로건, 추천 도메인, 로고 비주얼 방향을 완성합니다.",
+      "inputs": [
+        {"id": "winning_name", "label": "3단계에서 고른 최종 네이밍", "optional": false}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "name": "AI 음악·작곡 메타 프롬프트 생성기",
+  "variables": [
+    {
+      "id": "music_tool",
+      "label": "타깃 AI 음악 생성 도구",
+      "type": "select",
+      "default": "suno",
+      "options": [
+        {"value": "suno", "label": "Suno AI (Custom Mode: Lyrics 메타태그 + Style 영문 태그)", "prompt": "Suno AI Custom Mode (`Lyrics` 칸용 구조 메타태그 가사 + `Style of Music` 칸용 150자 이내 압축 영문 사운드 키워드 + `Exclude Styles` 네거티브 태그)"},
+        {"value": "udio", "label": "Udio (고해상도 사운드 프로덕션 프롬프트 + 섹션별 확장)", "prompt": "Udio (`Prompt` 칸용 세부 사운드·보컬 프로덕션 영문 프롬프트 + 32초 섹션별 확장 가사/구성 태그)"},
+        {"value": "both", "label": "Suno & Udio 겸용 패키지 (두 도구용 프롬프트 모두 제공)", "prompt": "Suno Custom Mode용 태그 세트와 Udio 전용 프로덕션 프롬프트를 둘 다 구분해 출력"}
+      ]
+    },
+    {
+      "id": "genre",
+      "label": "장르·사운드 결",
+      "type": "select",
+      "default": "kpop_dance",
+      "options": [
+        {"value": "kpop_dance", "label": "트렌디 K-Pop / 신스팝 / 댄스", "prompt": "Modern K-Pop / Synth-pop / UK Garage & Nu-disco influence"},
+        {"value": "citypop_rnb", "label": "감성 시티팝 / 그루비 R&B", "prompt": "Retro-modern City Pop / Neo-Soul & Smooth R&B"},
+        {"value": "indie_pop", "label": "청량 어쿠스틱 / 인디 팝·밴드 사운드", "prompt": "Warm Acoustic Indie Pop / Bright Band Rock"},
+        {"value": "hiphop_trap", "label": "힙합 / 멜로딕 랩 / 일렉트로닉 비트", "prompt": "Punchy Melodic Hip-Hop / Modern Trap & Electronic Bass"},
+        {"value": "ballad_ost", "label": "서정적 발라드 / 드라마·웹툰 OST", "prompt": "Cinematic K-Drama OST Ballad with Piano and Lush Strings"},
+        {"value": "lofi_jazz", "label": "로파이 칠합 / 카페 재즈 / BGM", "prompt": "Warm Lo-fi Chillhop / Cozy Cafe Jazz Piano & Brush Drums"}
+      ]
+    },
+    {
+      "id": "vocal_type",
+      "label": "보컬 구성",
+      "type": "select",
+      "default": "female_trendy",
+      "options": [
+        {"value": "female_trendy", "label": "여성 솔로 보컬 (맑고 세련된 음색)", "prompt": "airy, expressive modern female lead vocal with crisp articulation"},
+        {"value": "male_emotional", "label": "남성 솔로 보컬 (따뜻하고 호소력 있는 음색)", "prompt": "warm, soulful male lead vocal with dynamic chest-to-falsetto range"},
+        {"value": "duet_bright", "label": "남녀 듀엣 / 그룹 하모니", "prompt": "interlocking male and female duet vocals with layered chorus harmonies"},
+        {"value": "instrumental", "label": "보컬 없는 연주곡 (Instrumental / BGM)", "prompt": "pure instrumental track, no vocals, expressive lead melody instrument"}
+      ]
+    },
+    {
+      "id": "tempo_energy",
+      "label": "템포 & 에너지",
+      "type": "select",
+      "default": "upbeat_fast",
+      "options": [
+        {"value": "upbeat_fast", "label": "빠르고 신나는 업비트 (118~130 BPM · 도파민/드라이브)", "prompt": "122 BPM, energetic driving groove, punchy drums, uplifting drop"},
+        {"value": "bouncy_mid", "label": "리드미컬 미디엄 템포 (98~112 BPM · 그루브/일상)", "prompt": "105 BPM, bouncy mid-tempo pocket groove, catchy head-nodding rhythm"},
+        {"value": "chill_warm", "label": "차분하고 포근한 슬로우~미디엄 (72~90 BPM · 휴식/감성)", "prompt": "82 BPM, relaxed laid-back tempo, warm analog dynamics, intimate space"}
+      ]
+    },
+    {
+      "id": "lyric_lang",
+      "label": "가사 언어",
+      "type": "select",
+      "default": "ko_en_mix",
+      "options": [
+        {"value": "ko_en_mix", "label": "한국어 메인 + 영어 훅 포인트 (K-Pop 스타일)", "prompt": "자연스러운 한국어 가사에 후렴 핵심 훅 1~2줄만 입에 붙는 영어 구절을 섞은 스타일"},
+        {"value": "ko_only", "label": "순수 한국어 가사 (발음·서정성 중심)", "prompt": "받침 발음이 뭉개지지 않도록 음절 호흡을 다듬은 100% 한국어 가사"},
+        {"value": "en_only", "label": "100% 영어 가사 (글로벌 팝 스타일)", "prompt": "세련된 라이밍(Rhyme)과 음절 리듬을 살린 100% 영어 가사"},
+        {"value": "instrumental", "label": "가사 없음 (구조·악기 전환 태그만 작성)", "prompt": "가사 없이 [Intro], [Main Theme], [Solo], [Bridge], [Outro] 연주 전개 태그만 구성"}
+      ]
+    },
+    {
+      "id": "theme",
+      "label": "곡 주제·스토리·넣고 싶은 단어",
+      "type": "text",
+      "multiline": true,
+      "default": "",
+      "empty_prompt": "주제는 자유입니다. 선택한 장르와 보컬에 가장 잘 어울리고 한 번 들으면 흥얼거리게 되는 매력적인 테마를 직접 잡아 주세요."
+    }
+  ],
+  "oneshot": {
+    "id": "oneshot",
+    "title": "⚡ 음악 원샷 프롬프트 (곡 기획 + 메타태그 가사 + Suno/Udio 사운드 태그 3버전)",
+    "file": "oneshot.md",
+    "description": "Suno/Udio에 바로 복사해 붙여넣기만 하면 완성도 높은 곡이 나오도록 구조 메타태그 가사, 영문 Style 프롬프트(메인·어쿠스틱/숏폼 버전), 앨범 커버 프롬프트까지 한 번에 생성합니다.",
+    "inputs": []
+  },
+  "master": {
+    "id": "master",
+    "title": "🧭 음악 대화형 올인원 (컨셉 → 가사 → 사운드 태그 → 변주)",
+    "file": "master.md",
+    "description": "곡 컨셉과 훅 멜로디 구절을 먼저 고른 뒤, 가사와 Suno/Udio 사운드 프롬프트를 단계별로 다듬어 완성합니다.",
+    "inputs": []
+  },
+  "steps": [
+    {
+      "id": "song_concept",
+      "order": 1,
+      "title": "1. 곡 컨셉 & 킬링 훅(Hook) 후보 3개",
+      "file": "steps/01_song_concept.md",
+      "description": "한 번 들으면 입에 맴도는 후렴 첫 줄(Killing Hook)과 곡 구성이 서로 다른 3가지 곡 기획안을 비교합니다.",
+      "inputs": []
+    },
+    {
+      "id": "tagged_lyrics",
+      "order": 2,
+      "title": "2. AI 작곡 최적화 메타태그 가사 완성",
+      "file": "steps/02_tagged_lyrics.md",
+      "description": "[Intro], [Verse], [Pre-Chorus], [Chorus], [Bridge] 태그와 음절 호흡·라임을 정밀하게 맞춘 가사를 작성합니다.",
+      "inputs": [
+        {"id": "chosen_song_concept", "label": "1단계에서 고른 곡 컨셉 & 훅", "optional": false}
+      ]
+    },
+    {
+      "id": "style_tags",
+      "order": 3,
+      "title": "3. Suno / Udio 전용 영문 사운드 프롬프트 (### TRACK n)",
+      "file": "steps/03_style_tags.md",
+      "description": "완성된 가사에 최적화된 영문 Style 태그 세트 3가지(오리지널, 숏폼 15초 훅 강화, 어쿠스틱/리믹스)를 생성합니다.",
+      "inputs": [
+        {"id": "final_lyrics", "label": "2단계 완성 가사", "optional": false}
+      ]
+    },
+    {
+      "id": "cover_and_variations",
+      "order": 4,
+      "title": "4. 앨범 커버 이미지 프롬프트 & 곡 소개글",
+      "file": "steps/04_cover_and_variations.md",
+      "description": "음원 업로드·유튜브 플레이리스트 썸네일에 쓸 앨범 아트워크 이미지 프롬프트와 음원 소개 카피를 만듭니다.",
+      "inputs": [
+        {"id": "song_package", "label": "완성된 가사 및 선택한 트랙 스타일", "optional": false}
+      ]
+    }
+  ]
+}

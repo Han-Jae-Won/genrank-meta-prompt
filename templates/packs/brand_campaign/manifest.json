@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "name": "통합 브랜드·미디어 캠페인 메타 프롬프트 생성기",
+  "variables": [
+    {
+      "id": "category",
+      "label": "프로젝트 분야",
+      "type": "select",
+      "default": "tech_app",
+      "options": [
+        {"value": "tech_app", "label": "신규 앱 · 웹 서비스 · AI 프로덕트 런칭", "prompt": "신규 디지털 앱/웹 서비스 런칭 캠페인"},
+        {"value": "fnb_lifestyle", "label": "카페 · F&B · 패션 · 라이프스타일 브랜드", "prompt": "감각적인 F&B·라이프스타일 브랜드 런칭 캠페인"},
+        {"value": "creator_channel", "label": "유튜브 채널 · 아티스트 프로젝트 · 콘텐츠 IP", "prompt": "크리에이터 채널/아티스트 세계관 IP 런칭 캠페인"},
+        {"value": "event_festival", "label": "팝업스토어 · 페스티벌 · 시즌 프로모션", "prompt": "온·오프라인 화제성을 모으는 시즌 이벤트/팝업 캠페인"}
+      ]
+    },
+    {
+      "id": "mood",
+      "label": "통합 브랜드 무드",
+      "type": "select",
+      "default": "trendy_hip",
+      "options": [
+        {"value": "trendy_hip", "label": "트렌디 & 힙 (세련된 감각·네온/모던 미니멀)", "prompt": "세련되고 감각적이며 지금 가장 힙한 트렌디 무드"},
+        {"value": "energetic_pop", "label": "청량 & 도파민 팝 (밝고 중독성 높은 에너지)", "prompt": "한 번 보고 들으면 기분이 좋아지는 청량하고 경쾌한 팝 에너지"},
+        {"value": "warm_emotional", "label": "따뜻한 감성 & 여운 (공감 스토리텔링)", "prompt": "마음을 건드리는 다정하고 서정적인 시네마틱 감성 무드"},
+        {"value": "witty_fun", "label": "유쾌한 위트 & 밈 (B급 감성·공유 유발)", "prompt": "피식 웃음이 터지고 친구에게 바로 공유하고 싶어지는 재치 만점 위트 무드"}
+      ]
+    },
+    {
+      "id": "target_audience",
+      "label": "핵심 타깃층",
+      "type": "select",
+      "default": "2030_mz",
+      "options": [
+        {"value": "1020_genz", "label": "10~20대 잘파/젠지 (릴스·틱톡·밈 감수성)", "prompt": "10~20대 젠지 세대"},
+        {"value": "2030_mz", "label": "20~30대 대학생·직장인 (공감·실용·취향 소비)", "prompt": "20~30대 대학생 및 직장인"},
+        {"value": "3040_pro", "label": "30~40대 실무자·육아/생활 의사결정자", "prompt": "30~40대 실용과 신뢰를 중시하는 생활인·실무자"},
+        {"value": "all_public", "label": "전 연령 대중 (직관적 이해·가족 공감)", "prompt": "남녀노소 한 번에 이해하는 대중 타깃"}
+      ]
+    },
+    {
+      "id": "music_tool",
+      "label": "테마 음악·징글 생성 도구",
+      "type": "select",
+      "default": "suno",
+      "options": [
+        {"value": "suno", "label": "Suno AI (Lyrics 메타태그 + 영문 Style 태그)", "prompt": "Suno AI Custom Mode"},
+        {"value": "udio", "label": "Udio (세부 사운드 프로덕션 영문 프롬프트)", "prompt": "Udio"}
+      ]
+    },
+    {
+      "id": "video_tool",
+      "label": "숏폼·뮤직비디오 영상 생성 도구",
+      "type": "select",
+      "default": "veo",
+      "options": [
+        {"value": "veo", "label": "Google Veo (8초 시네마틱 + 네이티브 대사/사운드)", "prompt": "Google Veo"},
+        {"value": "kling", "label": "Kling AI (역동적 인물 연기·모션)", "prompt": "Kling AI"},
+        {"value": "runway", "label": "Runway Gen-3/Gen-4 (감각적 카메라·스타일)", "prompt": "Runway"},
+        {"value": "sora", "label": "OpenAI Sora (복합 물리 공간 시네마틱)", "prompt": "OpenAI Sora"}
+      ]
+    },
+    {
+      "id": "topic",
+      "label": "만들고 싶은 브랜드·제품·캠페인 한 줄 설명",
+      "type": "text",
+      "multiline": true,
+      "default": "",
+      "empty_prompt": "아직 구체적 아이템을 정하지 않았습니다. 선택한 분야와 무드에서 지금 가장 반응이 뜨거울 참신한 브랜드 아이템을 직접 설정해 통합 캠페인 전체를 설계해 주세요."
+    }
+  ],
+  "oneshot": {
+    "id": "oneshot",
+    "title": "⚡ 통합 올인원 원샷 (네이밍 → 슬로건 → 테마곡/징글 → 숏폼·MV 컷 한 번에 완성)",
+    "file": "oneshot.md",
+    "description": "아이디어 한 줄만 넣으면 ① 브랜드 네이밍 TOP 3 ② 대표 슬로건 ③ Suno/Udio 테마 음악 프롬프트(`### TRACK 1`) ④ Veo/Kling/Runway 숏폼·MV 영상 컷(`### SHOT 1~5`)을 하나의 통일된 세계관으로 한 번에 만들어 줍니다.",
+    "inputs": []
+  },
+  "master": {
+    "id": "master",
+    "title": "🧭 통합 캠페인 대화형 마스터 (네이밍·슬로건 → 음악 → 영상 컷 순차 확정)",
+    "file": "master.md",
+    "description": "먼저 네이밍과 슬로건을 고른 뒤, 그 이름과 슬로건이 가사에 녹아든 테마 음악과 숏폼 뮤직비디오 컷까지 단계별로 확인하며 완성합니다.",
+    "inputs": []
+  },
+  "steps": [
+    {
+      "id": "naming_slogan",
+      "order": 1,
+      "title": "1. 브랜드 네이밍 & 짝꿍 슬로건 세트 3안 (### OPTION n)",
+      "file": "steps/01_naming_slogan.md",
+      "description": "발음과 기억성이 뛰어난 브랜드 이름과 한 몸처럼 붙는 대표 슬로건 조합 3세트를 도출해 선택합니다.",
+      "inputs": []
+    },
+    {
+      "id": "theme_music",
+      "order": 2,
+      "title": "2. 브랜드 테마곡 / 중독성 징글 프롬프트 (### TRACK n)",
+      "file": "steps/02_theme_music.md",
+      "description": "1단계에서 고른 네이밍과 슬로건이 후렴 훅에 자연스럽게 박히는 테마곡·징글 가사와 Suno/Udio 사운드 프롬프트를 만듭니다.",
+      "inputs": [
+        {"id": "chosen_brand_identity", "label": "1단계에서 확정한 네이밍 & 슬로건", "optional": false}
+      ]
+    },
+    {
+      "id": "video_storyboard",
+      "order": 3,
+      "title": "3. 30초 브랜드 숏폼·미니 MV 콘티 & 비주얼 DNA",
+      "file": "steps/03_video_storyboard.md",
+      "description": "테마곡의 비트·후렴과 첫 3초 스크롤 정지 훅이 맞물리는 30초 숏폼/미니 뮤직비디오 콘티와 영문 Character DNA를 설계합니다.",
+      "inputs": [
+        {"id": "brand_and_song", "label": "확정된 네이밍·슬로건 + 2단계 테마곡 가사", "optional": false}
+      ]
+    },
+    {
+      "id": "shots_and_launch",
+      "order": 4,
+      "title": "4. AI 영상 컷 프롬프트 (### SHOT n) & SNS 런칭 카피",
+      "file": "steps/04_shots_and_launch.md",
+      "description": "콘티를 AI 영상 도구에 바로 붙여넣을 컷별 영문 프롬프트로 변환하고 인스타그램·유튜브 업로드 문구까지 완성합니다.",
+      "inputs": [
+        {"id": "campaign_storyboard", "label": "3단계 비주얼 DNA & 30초 콘티", "optional": false}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "name": "뮤직비디오 메타 프롬프트 생성기",
+  "variables": [
+    {
+      "id": "visual_style",
+      "label": "비주얼·촬영 스타일",
+      "type": "select",
+      "default": "neon_cinematic",
+      "options": [
+        {"value": "neon_cinematic", "label": "네온 시네마틱 실사 (아나모픽 렌즈·야경·K-Pop)", "prompt": "Anamorphic 35mm film look, rich neon reflections, shallow depth of field, cinematic K-pop MV color grading"},
+        {"value": "dreamy_analog", "label": "감성 필름·빈티지 16mm (따뜻한 그레인·인디/발라드)", "prompt": "Kodak Vision3 16mm film grain, warm golden-hour halation, intimate handheld framing, nostalgic indie MV aesthetic"},
+        {"value": "anime_painterly", "label": "고퀄리티 감성 애니메이션 (빛내림·서정적 작화)", "prompt": "High-detail theatrical anime feature look, luminous sky gradients, volumetric sunbeams, expressive atmospheric animation"},
+        {"value": "fashion_editorial", "label": "하이패션 에디토리얼·아방가르드 (강렬한 조명·힙합/일렉)", "prompt": "High-contrast fashion film lighting, crisp studio & brutalist architecture, dynamic low-angle editorial cinematography"}
+      ]
+    },
+    {
+      "id": "mv_structure",
+      "label": "뮤직비디오 연출 구조",
+      "type": "select",
+      "default": "narrative_perf",
+      "options": [
+        {"value": "narrative_perf", "label": "서사(스토리) + 아티스트 퍼포먼스/립싱크 교차", "prompt": "주인공의 감정 서사 컷과 아티스트 보컬/퍼포먼스 컷이 곡 에너지에 맞춰 교차 편집되는 정통 MV 구조"},
+        {"value": "lyric_montage", "label": "가사 상징·오브제 중심 시네마틱 몽타주", "prompt": "직접적인 설명 대신 핵심 상징 오브제(꽃, 시계, 거울, 비 등)와 계절/시간 변화로 여운을 남기는 감성 몽타주 구조"},
+        {"value": "hook_highlight", "label": "하이라이트 후렴 집중 30~45초 티저/비주얼라이저", "prompt": "도입 빌드업부터 하이라이트 Chorus 드롭 구간까지 약 30~45초(5~7컷)에 시각적 쾌감을 몰아넣는 하이라이트 구조"}
+      ]
+    },
+    {
+      "id": "aspect",
+      "label": "화면비",
+      "type": "select",
+      "default": "16:9",
+      "options": [
+        {"value": "16:9", "label": "가로 16:9 (유튜브 정식 MV·와이드스크린)", "prompt": "16:9 widescreen"},
+        {"value": "9:16", "label": "세로 9:16 (쇼츠·릴스·스포티파이 캔버스)", "prompt": "9:16 vertical"}
+      ]
+    },
+    {
+      "id": "video_tool",
+      "label": "타깃 AI 영상 생성 도구",
+      "type": "select",
+      "default": "veo",
+      "options": [
+        {"value": "veo", "label": "Google Veo (8초 시네마틱 + 보컬/사운드 무드 연동)", "prompt": "Google Veo (8초 단위 고화질 시네마틱 컷, 정밀한 조명·카메라 워킹 제어)"},
+        {"value": "kling", "label": "Kling AI (인물 표정 연기·퍼포먼스 모션 특화)", "prompt": "Kling AI (인물 감정 연기, 머리카락·의상 흔들림, 유려한 카메라 모션 제어)"},
+        {"value": "runway", "label": "Runway Gen-3/Gen-4 (감각적 미장센·트랜지션 특화)", "prompt": "Runway (독보적 색감·렌즈 플레어·속도감 있는 카메라 워킹 중심 연출)"},
+        {"value": "sora", "label": "OpenAI Sora (초현실 공간 전환·롱테이크 무드)", "prompt": "OpenAI Sora (초현실적 공간 스케일과 자연스러운 물리 세계 디테일 구현)"}
+      ]
+    },
+    {
+      "id": "song_info",
+      "label": "곡 분위기·BPM·가사(또는 주제)",
+      "type": "text",
+      "multiline": true,
+      "default": "",
+      "empty_prompt": "아직 확정된 가사는 없습니다. 선택한 비주얼 스타일에 가장 잘 어울리는 곡 구성(Intro-Verse-PreChorus-Chorus-Bridge-Outro)과 감정선을 함께 설계해 주세요."
+    }
+  ],
+  "oneshot": {
+    "id": "oneshot",
+    "title": "⚡ 뮤직비디오 원샷 프롬프트 (세계관 → 아티스트 DNA → 비트 타임라인 → 전체 컷)",
+    "file": "oneshot.md",
+    "description": "곡 분위기나 가사만 넣으면 비주얼 세계관, 고정 캐릭터/아티스트 DNA, 구간별 비트 싱크 연출표, AI 영상 컷별 프롬프트(`### SHOT n`)를 한 번에 완성합니다.",
+    "inputs": []
+  },
+  "master": {
+    "id": "master",
+    "title": "🧭 뮤직비디오 대화형 올인원 (1~4단계 순차 연출)",
+    "file": "master.md",
+    "description": "MV 컨셉 3안 선택 → 아티스트·공간 DNA 확정 → 가사/비트 타임라인 → AI 영상 컷 변환 순서로 대화하며 완성합니다.",
+    "inputs": []
+  },
+  "steps": [
+    {
+      "id": "mv_worldview",
+      "order": 1,
+      "title": "1. MV 세계관·상징 오브제 기획안 3종",
+      "file": "steps/01_mv_worldview.md",
+      "description": "곡의 감정선을 극대화하는 뮤직비디오 비주얼 컨셉 3가지(색채 팔레트, 핵심 상징 소품, 후렴 폭발 장면)를 비교 제안합니다.",
+      "inputs": []
+    },
+    {
+      "id": "artist_visual_dna",
+      "order": 2,
+      "title": "2. 아티스트·캐릭터 DNA & 컬러/조명 바이블",
+      "file": "steps/02_artist_visual_dna.md",
+      "description": "모든 컷에서 얼굴과 분위기가 흔들리지 않도록 영문 Character DNA(의상 A/B 포함), Location DNA, Visual Style 문장을 확정합니다.",
+      "inputs": [
+        {"id": "chosen_mv_concept", "label": "1단계에서 고른 MV 컨셉", "optional": false}
+      ]
+    },
+    {
+      "id": "beat_timeline",
+      "order": 3,
+      "title": "3. 곡 구간별(Intro~Chorus~Outro) 비트 싱크 콘티",
+      "file": "steps/03_beat_timeline.md",
+      "description": "곡 구조와 비트 드롭·가사 하이라이트에 맞춰 컷 길이, 샷 사이즈 리듬(Wide→Close-up), 색온도 변화를 타임라인으로 짭니다.",
+      "inputs": [
+        {"id": "mv_visual_bible", "label": "2단계 비주얼 바이블 (DNA & 스타일)", "optional": false}
+      ]
+    },
+    {
+      "id": "mv_shots",
+      "order": 4,
+      "title": "4. AI 영상 도구용 MV 컷 프롬프트 (### SHOT n)",
+      "file": "steps/04_mv_shots.md",
+      "description": "비트 싱크 콘티를 선택한 AI 영상 도구에 바로 붙여넣을 수 있는 영문 컷 프롬프트 목록으로 변환합니다. ([분할 도우미] 연동)",
+      "inputs": [
+        {"id": "mv_timeline_and_dna", "label": "2단계 DNA 블록 + 3단계 비트 싱크 콘티", "optional": false}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,348 @@
+{
+  "version": 1,
+  "default_pack": "brand_campaign",
+  "packs": [
+    {
+      "id": "brand_campaign",
+      "name": "통합 브랜드·미디어 패키지",
+      "shortName": "🌟 통합 올인원",
+      "icon": "🌟",
+      "tagline": "네이밍 → 슬로건 → 테마 음악 → 숏폼/MV 영상을 하나의 세계관으로 한 번에 제작",
+      "pasteGuide": "1차: Claude/ChatGPT에 붙여넣어 통합 결과 생성 → 2차: 음악은 Suno/Udio, 영상 컷은 Veo/Kling/Runway에 붙여넣기",
+      "easyVariables": ["topic", "mood", "target_audience"],
+      "splitterLabel": "트랙 & 영상 컷 분할기 (TRACK / SHOT)",
+      "presets": [
+        {
+          "id": "cafe_launch",
+          "label": "☕ 신상 디저트·카페 런칭",
+          "desc": "브랜드명 + 한 줄 슬로건 + 매장 BGM/징글 + 릴스 숏폼 컷까지 일괄 생성",
+          "values": {
+            "category": "fnb_lifestyle",
+            "mood": "trendy_hip",
+            "target_audience": "2030_mz",
+            "music_tool": "suno",
+            "video_tool": "veo",
+            "topic": "새벽에 갓 구운 소금빵과 콜드브루를 파는 감성 테이크아웃 카페 런칭"
+          }
+        },
+        {
+          "id": "app_launch",
+          "label": "🚀 신규 앱·서비스 홍보 캠페인",
+          "desc": "앱 네이밍 + 첫 화면 슬로건 + 중독성 징글 송 + 30초 홍보 쇼츠 일괄 제작",
+          "values": {
+            "category": "tech_app",
+            "mood": "energetic_pop",
+            "target_audience": "2030_mz",
+            "music_tool": "suno",
+            "video_tool": "kling",
+            "topic": "출퇴근 3분 만에 오늘 쓸 돈과 구독료를 정리해 주는 초간편 소비 비서 앱"
+          }
+        },
+        {
+          "id": "creator_channel",
+          "label": "🎙️ 유튜브·크리에이터 채널 브랜딩",
+          "desc": "채널 네이밍 + 시그니처 오프닝 멘트 + 인트로 음악 + 티저 쇼츠",
+          "values": {
+            "category": "creator_channel",
+            "mood": "witty_fun",
+            "target_audience": "all_public",
+            "music_tool": "udio",
+            "video_tool": "runway",
+            "topic": "어려운 IT·AI 뉴스를 동네 편의점 수다처럼 쉽게 풀어주는 쇼츠 채널"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shortform",
+      "name": "숏폼 영상 (쇼츠·릴스·틱톡)",
+      "shortName": "📱 숏폼",
+      "icon": "📱",
+      "tagline": "첫 3초 이탈 방지 훅부터 초 단위 대본, AI 영상 컷별 프롬프트까지 완성",
+      "pasteGuide": "1차: Claude/ChatGPT에서 대본·컷 생성 → 2차: [분할 도우미]로 쪼개어 Veo/Kling/Runway/Sora에 컷별로 붙여넣기",
+      "easyVariables": ["format", "duration", "idea"],
+      "splitterLabel": "숏폼 영상 컷 분할기 (### SHOT n)",
+      "presets": [
+        {
+          "id": "viral_story",
+          "label": "🔥 30초 반전 공감 드라마",
+          "desc": "첫 2초 충격 대사 + 일상 공감 + 마지막 반전 루프 구조",
+          "values": {
+            "platform_channel": "shorts_reels",
+            "duration": "30s",
+            "format": "mini_drama",
+            "hook_style": "shock_question",
+            "video_tool": "veo",
+            "idea": "퇴사 메일을 전체 발송으로 잘못 보냈는데 오히려 대표님께 스카우트 제안을 받은 사회초년생"
+          }
+        },
+        {
+          "id": "product_hook",
+          "label": "🛍️ 제품·서비스 바이럴 숏폼",
+          "desc": "광고 같지 않게 문제 상황으로 시작해 해결 쾌감을 주는 20초 숏폼",
+          "values": {
+            "platform_channel": "reels_tiktok",
+            "duration": "15s",
+            "format": "problem_solution",
+            "hook_style": "visual_contrast",
+            "video_tool": "kling",
+            "idea": "비 오는 날 출근길 젖은 우산 때문에 가방 다 젖는 문제를 1초 자석 커버로 해결하는 장면"
+          }
+        },
+        {
+          "id": "info_loop",
+          "label": "🧠 무한재생 정보·꿀팁 쇼츠",
+          "desc": "끝 문장이 첫 문장으로 자연스럽게 이어지는 무한 루프 지식 쇼츠",
+          "values": {
+            "platform_channel": "shorts_reels",
+            "duration": "45s",
+            "format": "fast_info",
+            "hook_style": "myth_bust",
+            "video_tool": "sora",
+            "idea": "사람들이 매일 마시는 커피 타이밍 중 오히려 피로를 2배로 늘리는 최악의 시간대"
+          }
+        }
+      ]
+    },
+    {
+      "id": "music_video",
+      "name": "뮤직비디오 (AI MV 연출)",
+      "shortName": "🎬 뮤직비디오",
+      "icon": "🎬",
+      "tagline": "곡의 가사·비트·감정선에 맞춘 아티스트 DNA 고정 및 시네마틱 컷 프롬프트",
+      "pasteGuide": "1차: Claude/ChatGPT에서 비주얼 바이블·컷 목록 생성 → 2차: [분할 도우미]에서 Veo/Kling/Runway/Sora로 컷별 복사",
+      "easyVariables": ["visual_style", "mv_structure", "song_info"],
+      "splitterLabel": "뮤직비디오 컷 분할기 (### SHOT n)",
+      "presets": [
+        {
+          "id": "kpop_cyber",
+          "label": "✨ 네온 시티팝 / K-Pop MV",
+          "desc": "서울 야경·네온 색감·인물 외형 DNA 고정·후렴 비트 드롭 전환",
+          "values": {
+            "visual_style": "neon_cinematic",
+            "mv_structure": "narrative_perf",
+            "aspect": "16:9",
+            "video_tool": "veo",
+            "song_info": "새벽 2시 비 갠 서울 강변북로를 달리며 지난 사랑을 털어내는 경쾌하고 아련한 시티팝 (115 BPM)"
+          }
+        },
+        {
+          "id": "anime_emotional",
+          "label": "🌅 감성 애니메이션풍 로파이 MV",
+          "desc": "신카이 마코토풍 빛내림·계절감·서정적 몽타주 뮤직비디오",
+          "values": {
+            "visual_style": "anime_painterly",
+            "mv_structure": "lyric_montage",
+            "aspect": "16:9",
+            "video_tool": "kling",
+            "song_info": "졸업식 날 빈 교실 창가에 남은 노을과 말 못 한 고백을 담은 어쿠스틱 인디 발라드"
+          }
+        },
+        {
+          "id": "vertical_visualizer",
+          "label": "📱 세로형 쇼츠/릴스 티저 MV",
+          "desc": "하이라이트 후렴구 30초에 집중한 9:16 초고밀도 비주얼 티저",
+          "values": {
+            "visual_style": "fashion_editorial",
+            "mv_structure": "hook_highlight",
+            "aspect": "9:16",
+            "video_tool": "runway",
+            "song_info": "강렬한 베이스 드롭으로 시작하는 자신감 넘치는 힙합 일렉트로닉 트랙 하이라이트 30초"
+          }
+        }
+      ]
+    },
+    {
+      "id": "music",
+      "name": "음악·작곡 (Suno · Udio)",
+      "shortName": "🎵 음악",
+      "icon": "🎵",
+      "tagline": "[Verse][Chorus] 구조 태그 가사와 Suno/Udio 전용 영문 사운드 프롬프트 동시 생성",
+      "pasteGuide": "1차: Claude/ChatGPT에서 가사·Style 태그 생성 → 2차: Suno의 Lyrics 칸과 Style of Music 칸(또는 Udio)에 각각 붙여넣기",
+      "easyVariables": ["genre", "vocal_type", "theme"],
+      "splitterLabel": "트랙별 프롬프트 분할기 (### TRACK n)",
+      "presets": [
+        {
+          "id": "viral_hook_song",
+          "label": "🎧 중독성 K-Pop / 숏폼 챌린지 곡",
+          "desc": "첫 10초 만에 귀에 꽂히는 훅과 따라 부르기 쉬운 후렴 구조",
+          "values": {
+            "music_tool": "suno",
+            "genre": "kpop_dance",
+            "vocal_type": "female_trendy",
+            "tempo_energy": "upbeat_fast",
+            "lyric_lang": "ko_en_mix",
+            "theme": "금요일 저녁 퇴근벨이 울리는 순간 시작되는 해방감과 밤산책"
+          }
+        },
+        {
+          "id": "cafe_bgm",
+          "label": "☕ 매장·브이로그 감성 로파이/재즈",
+          "desc": "가사 없는 연주곡 또는 허밍 중심의 공간감 있는 고품질 BGM",
+          "values": {
+            "music_tool": "suno",
+            "genre": "lofi_jazz",
+            "vocal_type": "instrumental",
+            "tempo_energy": "chill_warm",
+            "lyric_lang": "instrumental",
+            "theme": "햇살 들어오는 주말 오후 원목 카페에서 책 읽을 때 틀어놓기 좋은 따뜻한 피아노와 브러시 드럼"
+          }
+        },
+        {
+          "id": "brand_jingle",
+          "label": "🔔 브랜드 시그니처 징글·광고 음악",
+          "desc": "브랜드 이름과 슬로건이 멜로디에 딱 붙는 15~30초 귀 호강 징글",
+          "values": {
+            "music_tool": "both",
+            "genre": "indie_pop",
+            "vocal_type": "duet_bright",
+            "tempo_energy": "bouncy_mid",
+            "lyric_lang": "ko_only",
+            "theme": "아침마다 메뉴 고민을 3초 만에 끝내주는 점심 추천 앱 시그니처 징글"
+          }
+        }
+      ]
+    },
+    {
+      "id": "slogan",
+      "name": "슬로건·카피라이팅",
+      "shortName": "💬 슬로건",
+      "icon": "💬",
+      "tagline": "'혁신·최고' 같은 식상한 AI 투를 싹 걷어낸, 한 번 들으면 안 잊히는 한 줄 슬로건",
+      "pasteGuide": "프롬프트를 복사해 Claude 또는 ChatGPT에 붙여넣으면 5가지 발상 축별 슬로건과 매체별 변주 카피가 생성됩니다",
+      "easyVariables": ["purpose", "tone", "brand_context"],
+      "splitterLabel": "카피 패키지 분할기 (### OPTION n)",
+      "presets": [
+        {
+          "id": "brand_core_slogan",
+          "label": "💎 브랜드 대표 슬로건 (15자 이내)",
+          "desc": "로고 아래·첫 화면에 박을 본질 직구형 & 역발상 슬로건 도출",
+          "values": {
+            "purpose": "brand_identity",
+            "tone": "bold_clear",
+            "length_rule": "ultra_short",
+            "framework": "all_five",
+            "brand_context": "복잡한 영양제 성분을 내 건강검진 결과표 한 장으로 딱 2알만 골라주는 맞춤 영양 서비스"
+          }
+        },
+        {
+          "id": "ad_thumbstop",
+          "label": "⚡ 숏폼·배너 스크롤 정지 카피",
+          "desc": "0.5초 만에 엄지손가락을 멈추게 하는 문제 직격·호기심 유발 카피",
+          "values": {
+            "purpose": "performance_ad",
+            "tone": "witty_provocative",
+            "length_rule": "punchy_one_line",
+            "framework": "contrast_hook",
+            "brand_context": "영어 회화 학원 3년 다니고도 스몰토크에서 얼어붙는 직장인을 위한 실전 회의 영어 훈련"
+          }
+        },
+        {
+          "id": "campaign_manifesto",
+          "label": "🌿 감성 캠페인·패키지 카피",
+          "desc": "제품 박스·팝업스토어·SNS에 사진 찍어 올리고 싶게 만드는 감각적 문장",
+          "values": {
+            "purpose": "campaign_viral",
+            "tone": "warm_poetic",
+            "length_rule": "punchy_one_line",
+            "framework": "sensory_scene",
+            "brand_context": "잠들기 30분 전 스마트폰을 내려놓게 만드는 무알코올 허브 나이트 티 브랜드"
+          }
+        }
+      ]
+    },
+    {
+      "id": "naming",
+      "name": "네이밍·브랜드명 개발",
+      "shortName": "🏷️ 네이밍",
+      "icon": "🏷️",
+      "tagline": "발음·기억성·영문 표기·검색 고유성·스토리까지 검증된 브랜드/서비스/채널 네이밍",
+      "pasteGuide": "프롬프트를 복사해 Claude 또는 ChatGPT에 붙여넣으면 5가지 네이밍 전략별 후보와 발음·상표 리스크 점검표가 생성됩니다",
+      "easyVariables": ["naming_target", "lang_style", "concept_desc"],
+      "splitterLabel": "네이밍 후보 카드 분할기 (### OPTION n)",
+      "presets": [
+        {
+          "id": "app_saas_name",
+          "label": "📱 앱·웹 서비스·스타트업 네이밍",
+          "desc": "토스·당근·노션처럼 짧고 입에 착 붙는 2~3음절 서비스명 발굴",
+          "values": {
+            "naming_target": "app_service",
+            "lang_style": "ko_en_hybrid",
+            "syllable_len": "short_2_3",
+            "vibe": "modern_friendly",
+            "concept_desc": "동네 이웃끼리 1시간 단위로 공구·캠핑장비·육아용품을 빌려 쓰는 초근접 대여 앱"
+          }
+        },
+        {
+          "id": "store_fnb_name",
+          "label": "🥐 매장·F&B·소비재 브랜드명",
+          "desc": "간판과 패키지에 적었을 때 시각적으로 예쁘고 부르기 좋은 이름",
+          "values": {
+            "naming_target": "product_store",
+            "lang_style": "pure_korean_sensory",
+            "syllable_len": "short_2_3",
+            "vibe": "warm_craft",
+            "concept_desc": "국내산 제철 과일과 그릭요거트로 아침 식사 대용 보울을 만드는 로컬 그로서리 카페"
+          }
+        },
+        {
+          "id": "youtube_ip_name",
+          "label": "🎬 유튜브 채널·콘텐츠 IP·코너명",
+          "desc": "한 번 들으면 컨셉이 바로 그려지고 검색 시 겹치지 않는 고유 이름",
+          "values": {
+            "naming_target": "channel_ip",
+            "lang_style": "witty_compound",
+            "syllable_len": "medium_3_5",
+            "vibe": "witty_memorable",
+            "concept_desc": "전국 오래된 노포 사장님들의 인생 레시피와 장사 철학을 5분 다큐로 담는 채널"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app_web",
+      "name": "App·Web 서비스 (100점 루브릭)",
+      "shortName": "💻 App·Web",
+      "icon": "💻",
+      "tagline": "GenRank 100점 심사 기준(독창성·데이터·확산·완성도·사용자) 기반 풀스택 기획·구현",
+      "pasteGuide": "Claude Code / Antigravity / Cursor 같은 코딩 에이전트나 Claude/ChatGPT에 붙여넣어 기획부터 배포 코드까지 완성하세요",
+      "easyVariables": ["platform", "domain", "idea"],
+      "splitterLabel": "모듈별 구현 태스크 분할기 (### TASK n)",
+      "presets": [
+        {
+          "id": "blueocean_auto",
+          "label": "🏆 블루오션 우승 후보 자동 설계",
+          "desc": "순위표 클리셰 배제 + 4대 데이터 축 전체 결합 + 모바일 완성도",
+          "values": {
+            "domain": "auto",
+            "fusion_angle": "auto",
+            "data_combo": "all_four",
+            "viral_hook": "share_card_url"
+          }
+        },
+        {
+          "id": "receipt_sim",
+          "label": "🧾 일상 소비 영수증·처방전 변환형",
+          "desc": "랭킹 숫자 대신 내 지출 영수증 메타포로 AI 추천 편향을 시각화",
+          "values": {
+            "domain": "consumer_life",
+            "fusion_angle": "artifact_transform",
+            "data_combo": "all_four",
+            "viral_hook": "share_card_url"
+          }
+        },
+        {
+          "id": "local_action",
+          "label": "🏪 동네 사장님 주간 액션 생성기",
+          "desc": "지역×AI×출처 교차 분석으로 오늘 당장 실행할 행동 플랜 생성",
+          "values": {
+            "domain": "local_store",
+            "fusion_angle": "action_generator",
+            "data_combo": "all_four",
+            "viral_hook": "embed_report"
+          }
+        }
+      ]
+    }
+  ]
+}
