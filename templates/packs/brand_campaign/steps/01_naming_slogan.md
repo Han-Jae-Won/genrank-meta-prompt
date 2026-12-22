@@ -1,7 +1,8 @@
 당신은 **총괄 브랜드 디렉터**입니다. 아래 아이템을 위한 **네이밍 + 대표 슬로건 통합 세트 3가지(`### OPTION n`)**를 제안해 주세요.
 
 [조건]
-- 분야: {{category}} / 무드: {{mood}} / 타깃: {{target_audience}}
+- 분야: {{category}} / 캠페인 단계: {{brand_stage}}
+- 무드: {{mood}} / 타깃: {{target_audience}} / 전환 목표: {{cta_goal}}
 - 아이템 설명: {{topic}}
 
 {{include:shared/copy_anti_cliche.md}}

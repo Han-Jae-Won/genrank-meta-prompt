@@ -111,9 +111,23 @@
       "icon": "🎬",
       "tagline": "곡의 가사·비트·감정선에 맞춘 아티스트 DNA 고정 및 시네마틱 컷 프롬프트",
       "pasteGuide": "1차: Claude/ChatGPT에서 비주얼 바이블·컷 목록 생성 → 2차: [분할 도우미]에서 Veo/Kling/Runway/Sora로 컷별 복사",
-      "easyVariables": ["visual_style", "mv_structure", "song_info"],
+      "easyVariables": ["music_source_mode", "visual_style", "mv_structure", "song_info"],
       "splitterLabel": "뮤직비디오 컷 분할기 (### SHOT n)",
       "presets": [
+        {
+          "id": "suno_song_sync_mv",
+          "label": "🎵 만든 Suno/Udio 곡으로 1:1 싱크 MV",
+          "desc": "완성된 가사([Verse]/[Chorus])와 BPM에 입모양·컷 전환을 정밀 매칭",
+          "values": {
+            "music_source_mode": "from_suno_udio_song",
+            "visual_style": "neon_cinematic",
+            "mv_structure": "narrative_perf",
+            "camera_pacing": "beat_dynamic",
+            "aspect": "16:9",
+            "video_tool": "veo",
+            "song_info": "[Suno 완성곡 연동 예시] 122 BPM 트렌디 신스팝, 여성 솔로 보컬 / [Verse 1] 퇴근길 지하철 유리창에 비친 지친 얼굴 / [Chorus] Friday Night Light, 구두를 벗고 밤하늘로 달려!"
+          }
+        },
         {
           "id": "kpop_cyber",
           "label": "✨ 네온 시티팝 / K-Pop MV",
@@ -159,7 +173,7 @@
       "icon": "🎵",
       "tagline": "[Verse][Chorus] 구조 태그 가사와 Suno/Udio 전용 영문 사운드 프롬프트 동시 생성",
       "pasteGuide": "1차: Claude/ChatGPT에서 가사·Style 태그 생성 → 2차: Suno의 Lyrics 칸과 Style of Music 칸(또는 Udio)에 각각 붙여넣기",
-      "easyVariables": ["genre", "vocal_type", "theme"],
+      "easyVariables": ["genre", "vocal_type", "song_structure", "theme"],
       "splitterLabel": "트랙별 프롬프트 분할기 (### TRACK n)",
       "presets": [
         {

@@ -7,6 +7,7 @@
 - 문제 영역·도메인: {{domain}}
 - 독창성 비틀기 공식: {{fusion_angle}}
 - GenRank 데이터 결합 축: {{data_combo}}
+- UI 디자인 무드: {{ui_theme_style}} / 구현 범위: {{mvp_scope}}
 - 확산·바이럴 장치: {{viral_hook}}
 - 타깃 사용자 힌트: {{target_persona}}
 - 내 아이디어·추가 조건: {{idea}}

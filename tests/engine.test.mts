@@ -13,7 +13,9 @@ import {
 } from "../src/lib/renderer.ts";
 import {
   applyShareTokenToSession,
+  buildMusicToMvBridge,
   collectUserHighlightTerms,
+  computeBeginnerJourney,
   encodeShareState,
   estimateTokenCount,
   getActiveGeneratorLaunchers,
@@ -264,6 +266,140 @@ test("인텔리전스 도움말 진단(diagnoseContext) 및 갱신된 키워드 
   const wizardHits = searchHelpKb(SUITE.helpKb, "마법사 한장 그림 도식");
   assert.ok(wizardHits.length >= 1);
   assert.equal(wizardHits[0].id, "beginner_wizard_diagram");
+
+  const bridgeHits = searchHelpKb(SUITE.helpKb, "노래로 립싱크 비트싱크 연동");
+  assert.ok(bridgeHits.length >= 1);
+  assert.equal(bridgeHits[0].id, "music_to_mv_bridge");
+});
+
+test("음악 → 뮤직비디오 원클릭 연동 브릿지(buildMusicToMvBridge)가 보컬/장르/가사/TRACK을 정확히 매핑한다", () => {
+  const session = createDefaultUnifiedSession(SUITE);
+
+  // 1) 걸그룹 + 숏폼 0초 훅 구성 → 군무 퍼포먼스 + 하이라이트/9:16 매핑 검증
+  session.pack_states.music.values.genre = "kpop_dance";
+  session.pack_states.music.values.vocal_type = "kpop_girlgroup";
+  session.pack_states.music.values.song_structure = "hook_first_short";
+  session.pack_states.music.values.theme = "여름밤 루프탑 파티";
+
+  const girlGroupBridge = buildMusicToMvBridge(SUITE, session);
+  assert.equal(girlGroupBridge.mvValues.mv_structure, "performance_choreo");
+  assert.equal(girlGroupBridge.mvValues.aspect, "9:16");
+  assert.equal(
+    girlGroupBridge.mvValues.music_source_mode,
+    "vocal_lipsync_focus"
+  );
+  assert.ok(girlGroupBridge.mvValues.song_info.includes("여름밤 루프탑 파티"));
+
+  // 2) 연주곡(Instrumental) → 립싱크 제외 무대사 필름 + 무한 루프 매핑 검증
+  session.pack_states.music.values.vocal_type = "instrumental";
+  session.pack_states.music.values.genre = "lofi_jazz";
+  session.pack_states.music.values.song_structure = "full_standard";
+  const instBridge = buildMusicToMvBridge(SUITE, session);
+  assert.equal(
+    instBridge.mvValues.music_source_mode,
+    "instrumental_visual_film"
+  );
+  assert.equal(instBridge.mvValues.mv_structure, "seamless_loop_canvas");
+
+  // 3) 분할된 TRACK 블록 직접 전달 → 1:1 완성곡 싱크 + 가사/Style 본문 포함 검증
+  session.pack_states.music.values.vocal_type = "female_husky_soul";
+  session.pack_states.music.values.lyric_lang = "ko_en_mix";
+  const sampleBlocks = splitBlocks(`
+### TRACK 1 — 시티팝 메인
+Style of Music (Suno): city pop, 115 BPM, smoky female vocal
+Lyrics:
+[Verse 1]
+강변북로 불빛 아래
+[Chorus]
+Midnight Seoul Drive!
+NOTE: Custom 모드 사용
+`);
+  const trackBridge = buildMusicToMvBridge(SUITE, session, sampleBlocks[0]);
+  assert.equal(trackBridge.hasTrackOrLyrics, true);
+  assert.equal(trackBridge.mvValues.music_source_mode, "from_suno_udio_song");
+  assert.ok(trackBridge.mvValues.song_info.includes("Midnight Seoul Drive!"));
+  assert.ok(trackBridge.mvValues.song_info.includes("city pop, 115 BPM"));
+});
+
+test("생초보 진행 상태 및 다음 단계 도우미(computeBeginnerJourney)가 1~4단계 및 TRACK 순서, 100% 완주를 정확히 안내한다", () => {
+  // 1) 음악 4단계 여정: 주제 전(1단계) → 주제 완료(2단계) → 프롬프트 복사(3단계) → 분할 후 Style/가사 복사(4단계) → 완료(100%)
+  const s1 = computeBeginnerJourney({
+    packId: "music",
+    hasTopicReady: false,
+    hasCopiedPrompt: false,
+    parsedBlockCount: 0,
+    doneBlockCount: 0,
+  });
+  assert.equal(s1.currentStage, 1);
+  assert.equal(s1.totalStages, 4);
+
+  const s2 = computeBeginnerJourney({
+    packId: "music",
+    hasTopicReady: true,
+    hasCopiedPrompt: false,
+    parsedBlockCount: 0,
+    doneBlockCount: 0,
+  });
+  assert.equal(s2.currentStage, 2);
+
+  const s3 = computeBeginnerJourney({
+    packId: "music",
+    hasTopicReady: true,
+    hasCopiedPrompt: true,
+    parsedBlockCount: 0,
+    doneBlockCount: 0,
+  });
+  assert.equal(s3.currentStage, 3);
+
+  const s4Style = computeBeginnerJourney({
+    packId: "music",
+    hasTopicReady: true,
+    hasCopiedPrompt: true,
+    parsedBlockCount: 1,
+    doneBlockCount: 0,
+    currentBlockKind: "TRACK",
+    trackStyleCopied: false,
+    trackLyricsCopied: false,
+    hasLyricsInCurrentTrack: true,
+  });
+  assert.equal(s4Style.currentStage, 4);
+  assert.ok(s4Style.headline.includes("Style"));
+
+  const s4Lyrics = computeBeginnerJourney({
+    packId: "music",
+    hasTopicReady: true,
+    hasCopiedPrompt: true,
+    parsedBlockCount: 1,
+    doneBlockCount: 0,
+    currentBlockKind: "TRACK",
+    trackStyleCopied: true,
+    trackLyricsCopied: false,
+    hasLyricsInCurrentTrack: true,
+  });
+  assert.ok(s4Lyrics.headline.includes("가사"));
+
+  const s4Done = computeBeginnerJourney({
+    packId: "music",
+    hasTopicReady: true,
+    hasCopiedPrompt: true,
+    parsedBlockCount: 1,
+    doneBlockCount: 1,
+    currentBlockKind: "TRACK",
+  });
+  assert.equal(s4Done.isAllComplete, true);
+  assert.equal(s4Done.progressPercent, 100);
+
+  // 2) 슬로건 3단계 여정: 복사 즉시 3단계(100% 완성) 도달 검증
+  const sloganDone = computeBeginnerJourney({
+    packId: "slogan",
+    hasTopicReady: true,
+    hasCopiedPrompt: true,
+    parsedBlockCount: 0,
+    doneBlockCount: 0,
+  });
+  assert.equal(sloganDone.totalStages, 3);
+  assert.equal(sloganDone.currentStage, 3);
+  assert.equal(sloganDone.isAllComplete, true);
 });
 
 test("통합 세션(v2) 직렬화/역직렬화 및 하위호환(v1) 파싱이 작동한다", () => {

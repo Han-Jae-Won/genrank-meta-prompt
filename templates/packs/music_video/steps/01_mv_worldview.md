@@ -1,7 +1,9 @@
 당신은 **뮤직비디오 크리에이티브 디렉터**입니다. 아래 곡과 스타일 조건에 맞춰 **서로 해석이 완전히 다른 MV 비주얼 기획안 3개**를 제안해 주세요.
 
 [조건]
+- 음악 연동 방식: {{music_source_mode}}
 - 스타일: {{visual_style}} / 구조: {{mv_structure}} / 화면비: {{aspect}}
+- 카메라 호흡: {{camera_pacing}} / 색감·라이팅: {{color_lighting}}
 - 영상 생성 도구: {{video_tool}}
 - 곡 분위기·가사: {{song_info}}
 

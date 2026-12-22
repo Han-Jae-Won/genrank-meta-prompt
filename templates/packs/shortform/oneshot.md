@@ -6,6 +6,9 @@
 - 목표 길이: {{duration}}
 - 숏폼 포맷: {{format}}
 - 첫 3초 후킹 전략: {{hook_style}}
+- 영상 화풍·비주얼 톤: {{visual_tone}}
+- 대사·내레이션 방식: {{narration_style}}
+- 엔딩·바이럴 유도 장치: {{cta_ending}}
 - 타깃 AI 영상 도구: {{video_tool}}
 - 주제 / 핵심 소재: {{idea}}
 

@@ -3,15 +3,34 @@
   "name": "뮤직비디오 메타 프롬프트 생성기",
   "variables": [
     {
+      "id": "music_source_mode",
+      "label": "연동 음악 소스 · 보컬 립싱크 방식",
+      "type": "select",
+      "default": "vocal_lipsync_focus",
+      "options": [
+        {"value": "from_suno_udio_song", "label": "🎵 만든 음악(Suno/Udio 가사·트랙) 1:1 비트·가사 정밀 싱크", "prompt": "이미 완성된 곡(입력된 가사 태그·BPM·사운드 스타일)을 기준으로 각 `[Intro][Verse][Chorus][Bridge]` 구간의 가사 의미, 보컬 호흡, 드럼/베이스 비트 드롭에 영상 컷을 1:1 정밀 매칭"},
+        {"value": "vocal_lipsync_focus", "label": "🎤 아티스트 보컬 립싱크 & 가창/연주 클로즈업 강조", "prompt": "후렴과 킬링 파트마다 아티스트의 생생한 가창(Lip-sync) 감정 표현과 퍼포먼스 클로즈업 컷을 전면에 배치해 음악적 몰입감 극대화"},
+        {"value": "instrumental_visual_film", "label": "🎹 연주곡(Instrumental/BGM) 무대사 비주얼 필름 (립싱크 제외)", "prompt": "보컬 립싱크 컷을 완전히 배제하고, 악기 선율·사운드 공간감·분위기 고조만을 인물 동작, 자연물, 빛의 움직임으로 표현"},
+        {"value": "auto_song_design", "label": "✨ 아직 완성된 곡 없음 — 곡 구성(Intro~Outro)과 가사 무드까지 동시 설계", "prompt": "확정된 음원이 없어도 먼저 가상 곡 구조(BPM, 구간별 에너지, 핵심 가사 무드)를 설계한 뒤 그 흐름에 맞춘 뮤직비디오 컷 도출"}
+      ]
+    },
+    {
       "id": "visual_style",
       "label": "비주얼·촬영 스타일",
       "type": "select",
       "default": "neon_cinematic",
       "options": [
         {"value": "neon_cinematic", "label": "네온 시네마틱 실사 (아나모픽 렌즈·야경·K-Pop)", "prompt": "Anamorphic 35mm film look, rich neon reflections, shallow depth of field, cinematic K-pop MV color grading"},
+        {"value": "k_drama_melodrama", "label": "한국 영화·드라마타이즈 실사 (자연광·깊은 감정 클로즈업)", "prompt": "Korean theatrical cinema 35mm ARRI Alexa look, delicate natural lighting, emotional micro-expressions, poetic realism"},
         {"value": "dreamy_analog", "label": "감성 필름·빈티지 16mm (따뜻한 그레인·인디/발라드)", "prompt": "Kodak Vision3 16mm film grain, warm golden-hour halation, intimate handheld framing, nostalgic indie MV aesthetic"},
+        {"value": "y2k_camcorder", "label": "Y2K 레트로 캠코더·VHS 홈비디오 (어안렌즈·플래시·젠지 힙)", "prompt": "Early-2000s MiniDV camcorder & fisheye lens aesthetic, direct flash photography vibe, nostalgic Y2K youth street energy"},
         {"value": "anime_painterly", "label": "고퀄리티 감성 애니메이션 (빛내림·서정적 작화)", "prompt": "High-detail theatrical anime feature look, luminous sky gradients, volumetric sunbeams, expressive atmospheric animation"},
-        {"value": "fashion_editorial", "label": "하이패션 에디토리얼·아방가르드 (강렬한 조명·힙합/일렉)", "prompt": "High-contrast fashion film lighting, crisp studio & brutalist architecture, dynamic low-angle editorial cinematography"}
+        {"value": "unreal_3d_stylized", "label": "초고화질 3D 시네마틱·아케인/픽사풍 (입체 라이팅)", "prompt": "Stylized high-end 3D feature animation, painterly textures with Unreal Engine 5 global illumination and dramatic rim lighting"},
+        {"value": "cyberpunk_scifi", "label": "사이버펑크·미래 SF 세계관 (홀로그램·메카닉·네온 레인)", "prompt": "Futuristic cyberpunk metropolis, rain-slicked asphalt, holographic billboards, volumetric fog, sci-fi blockbuster cinematography"},
+        {"value": "fashion_editorial", "label": "하이패션 에디토리얼·아방가르드 (강렬한 조명·힙합/일렉)", "prompt": "High-contrast fashion film lighting, crisp studio & brutalist architecture, dynamic low-angle editorial cinematography"},
+        {"value": "dark_fantasy_gothic", "label": "다크 판타지·고딕 미장센 (안개·성당/폐허·신비주의)", "prompt": "Dark fantasy gothic cinema, moody chiaroscuro candlelight, misty ancient ruins, surreal symbolic props"},
+        {"value": "watercolor_illustration", "label": "수채화·동화 일러스트 무빙 (파스텔 붓터치·서정적 질감)", "prompt": "Hand-painted watercolor & pastel storybook animation, gentle paper texture, soft dreamy frame-by-frame motion"},
+        {"value": "minimal_color_stage", "label": "미니멀 컬러 스튜디오·조형 무대 (선명한 색면 대비·퍼포먼스)", "prompt": "Minimalist architectural color-block studio stage, bold geometric set design, razor-sharp commercial performance lighting"}
       ]
     },
     {
@@ -20,9 +39,40 @@
       "type": "select",
       "default": "narrative_perf",
       "options": [
-        {"value": "narrative_perf", "label": "서사(스토리) + 아티스트 퍼포먼스/립싱크 교차", "prompt": "주인공의 감정 서사 컷과 아티스트 보컬/퍼포먼스 컷이 곡 에너지에 맞춰 교차 편집되는 정통 MV 구조"},
+        {"value": "narrative_perf", "label": "서사(스토리) + 아티스트 퍼포먼스/립싱크 교차 (정통 MV)", "prompt": "주인공의 감정 서사 컷과 아티스트 보컬/퍼포먼스 컷이 곡 에너지에 맞춰 교차 편집되는 정통 MV 구조"},
+        {"value": "performance_choreo", "label": "군무·퍼포먼스 & 무대 조명 체인지 중심 (댄스·밴드 특화)", "prompt": "서사를 최소화하고 아티스트/그룹의 역동적인 퍼포먼스, 밴드 연주, 다각도 카메라 워킹, 의상·세트 전환 쾌감에 집중하는 퍼포먼스 MV 구조"},
+        {"value": "dramatized_story", "label": "100% 드라마타이즈 단편영화형 (기승전결 반전 스토리)", "prompt": "무대 퍼포먼스 없이 한 편의 짧은 영화처럼 인물 간의 관계, 갈등, 클라이맥스 반전과 여운으로 몰입시키는 드라마타이즈 구조"},
         {"value": "lyric_montage", "label": "가사 상징·오브제 중심 시네마틱 몽타주", "prompt": "직접적인 설명 대신 핵심 상징 오브제(꽃, 시계, 거울, 비 등)와 계절/시간 변화로 여운을 남기는 감성 몽타주 구조"},
-        {"value": "hook_highlight", "label": "하이라이트 후렴 집중 30~45초 티저/비주얼라이저", "prompt": "도입 빌드업부터 하이라이트 Chorus 드롭 구간까지 약 30~45초(5~7컷)에 시각적 쾌감을 몰아넣는 하이라이트 구조"}
+        {"value": "onetake_journey", "label": "원테이크·롱테이크 연속 동선 (끊김 없는 공간 관통 몰입형)", "prompt": "카메라가 멈추지 않고 인물을 따라 방·거리·무대를 연속적으로 통과하는 것처럼 매치컷으로 설계된 원테이크 몰입 구조"},
+        {"value": "roadmovie_travel", "label": "로드무비·여정형 (새벽→낮→노을→밤 시간 흐름 & 질주)", "prompt": "인물이 일상에서 벗어나 해변, 고속도로, 기차, 낯선 도시를 달리며 시간대(새벽~밤)에 따라 감정이 해방되는 로드무비 구조"},
+        {"value": "multiverse_transition", "label": "시공간·평행우주 매치컷 전환형 (비트마다 배경·착장 변신)", "prompt": "인물의 동일한 동작·시선을 축으로 비트 드롭마다 현실·환상·미래 등 시공간과 의상(Outfit A/B)이 순식간에 전환되는 멀티버스 구조"},
+        {"value": "hook_highlight", "label": "하이라이트 후렴 집중 30~45초 티저/쇼츠 MV", "prompt": "도입 빌드업부터 하이라이트 Chorus 드롭 구간까지 약 30~45초(5~7컷)에 시각적 쾌감을 몰아넣는 하이라이트 구조"},
+        {"value": "seamless_loop_canvas", "label": "무한 루프 비주얼라이저·플레이리스트 필름 (로파이/BGM 특화)", "prompt": "마지막 컷이 첫 컷으로 매끄럽게 이어져 유튜브 플레이리스트나 스포티파이 캔버스에서 반복 감상하기 좋은 무드 루프 구조"}
+      ]
+    },
+    {
+      "id": "camera_pacing",
+      "label": "컷 전환 호흡 · 카메라 역동성",
+      "type": "select",
+      "default": "beat_dynamic",
+      "options": [
+        {"value": "beat_dynamic", "label": "곡 에너지 연동 (도입부 서정적 롱테이크 → 후렴 다이나믹 전환)", "prompt": "Verse에서는 유려한 슬로우 무빙으로 감정을 쌓고, Chorus 드롭부터는 비트에 맞춘 빠른 샷 사이즈 대비(Wide↔Extreme CU)로 폭발력 부여"},
+        {"value": "fast_rhythmic", "label": "초고속 비트 타격감 (빠른 줌인·휩팬·스피드램프 중심)", "prompt": "드럼 스네어와 베이스 타격마다 꽂히는 역동적인 푸시인, 로우앵글 트래킹, 편집 스피드램프 강조"},
+        {"value": "slow_lingering", "label": "여백과 여운의 슬로우 시네마 (고정 샷·느린 달리 무빙)", "prompt": "성급한 카메라 흔들림을 배제하고 정교한 구도의 고정 샷(Static)과 아주 느린 짐벌 달리(Slow Dolly)로 사진집 같은 미장센 완성"},
+        {"value": "handheld_raw", "label": "생생한 핸드헬드 라이브감 (호흡이 느껴지는 현장 다큐 질감)", "prompt": "인물 곁에서 함께 숨 쉬듯 미세한 흔들림이 살아있는 16mm/35mm 핸드헬드 클로즈업과 현장감 강조"}
+      ]
+    },
+    {
+      "id": "color_lighting",
+      "label": "메인 색감 · 시간대 라이팅",
+      "type": "select",
+      "default": "auto_palette",
+      "options": [
+        {"value": "auto_palette", "label": "곡 분위기에 맞춘 3단계 컬러 팔레트 자동 설계 (추천)", "prompt": "곡의 가사와 장르 무드에 최적화된 도입→후렴→아웃트로 3단계 색온도 및 조명 팔레트 자동 설계"},
+        {"value": "midnight_neon", "label": "미드나잇 블루 & 마젠타/시안 네온 야경", "prompt": "deep midnight blue shadows contrasted with vibrant cyan, magenta, and sodium streetlamp reflections"},
+        {"value": "golden_sunset", "label": "골든아워 노을 역광 & 따뜻한 필름 앰버 톤", "prompt": "warm golden-hour backlight, amber lens flare, soft nostalgic sunset rim lighting"},
+        {"value": "pastel_daylight", "label": "투명하고 청량한 한낮 자연광 & 파스텔 하이키", "prompt": "airy sunlit daylight, crisp sky-blue and mint/cream pastel palette, clean high-key softness"},
+        {"value": "monochrome_accent", "label": "고대비 흑백(B&W) + 강렬한 단색 포인트 컬러", "prompt": "striking high-contrast monochrome black-and-white cinematography accented by a single symbolic vivid red/gold color"}
       ]
     },
     {
@@ -32,7 +82,9 @@
       "default": "16:9",
       "options": [
         {"value": "16:9", "label": "가로 16:9 (유튜브 정식 MV·와이드스크린)", "prompt": "16:9 widescreen"},
-        {"value": "9:16", "label": "세로 9:16 (쇼츠·릴스·스포티파이 캔버스)", "prompt": "9:16 vertical"}
+        {"value": "9:16", "label": "세로 9:16 (쇼츠·릴스·스포티파이 캔버스)", "prompt": "9:16 vertical"},
+        {"value": "2.39:1", "label": "시네마스코프 2.39:1 (초광각 영화 레터박스 비율)", "prompt": "2.39:1 anamorphic theatrical widescreen"},
+        {"value": "4:3", "label": "레트로 4:3 (빈티지 필름·Y2K 캠코더 감성 비율)", "prompt": "4:3 vintage analog aspect ratio"}
       ]
     },
     {
@@ -49,7 +101,7 @@
     },
     {
       "id": "song_info",
-      "label": "곡 분위기·BPM·가사(또는 주제)",
+      "label": "곡 분위기·BPM·완성 가사 (🎵 음악 탭에서 원클릭 연동 가능)",
       "type": "text",
       "multiline": true,
       "default": "",
@@ -60,7 +112,7 @@
     "id": "oneshot",
     "title": "⚡ 뮤직비디오 원샷 프롬프트 (세계관 → 아티스트 DNA → 비트 타임라인 → 전체 컷)",
     "file": "oneshot.md",
-    "description": "곡 분위기나 가사만 넣으면 비주얼 세계관, 고정 캐릭터/아티스트 DNA, 구간별 비트 싱크 연출표, AI 영상 컷별 프롬프트(`### SHOT n`)를 한 번에 완성합니다.",
+    "description": "음악 탭에서 만든 곡·가사(또는 곡 분위기 한 줄)를 바탕으로 비주얼 세계관, 고정 캐릭터/아티스트 DNA, 구간별 비트 싱크 연출표, AI 영상 컷별 프롬프트(`### SHOT n`)를 한 번에 완성합니다.",
     "inputs": []
   },
   "master": {

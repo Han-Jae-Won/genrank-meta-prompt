@@ -2,6 +2,7 @@
 
 [조건]
 - 대상: {{naming_target}} / 스타일: {{lang_style}} / 길이: {{syllable_len}} / 어감: {{vibe}}
+- 검증 우선순위: {{domain_priority}} / 포함·회피 요청: {{avoid_elements}}
 - 서비스/브랜드 설명: {{concept_desc}}
 
 [출력 항목]

@@ -34,6 +34,9 @@
         {"value": "mini_drama", "label": "반전 공감 미니 드라마·상황극", "prompt": "일상 공감 상황에서 시작해 예상 못 한 반전으로 끝나는 미니 상황극"},
         {"value": "problem_solution", "label": "문제 직격 → 쾌감 해결 (제품/서비스 브랜딩)", "prompt": "광고 티를 빼고 누구나 겪는 짜증 나는 순간을 첫 2초에 보여준 뒤 극적으로 해결하는 포맷"},
         {"value": "fast_info", "label": "상식 파괴·꿀팁 스토리텔링", "prompt": "기존 통념을 뒤집는 질문으로 시작해 핵심 인사이트 3가지를 시각적으로 꽂아주는 포맷"},
+        {"value": "pov_vlog", "label": "1인칭 시점(POV) 과몰입 브이로그·체험기", "prompt": "시청자가 직접 주인공 눈으로 겪는 듯한 1인칭 POV 카메라 구도와 생생한 현장 몰입 포맷"},
+        {"value": "ranking_vs", "label": "극단적 비교 · 티어 랭킹 · 실험 대결", "prompt": "A vs B 극단적 조건 비교나 TOP 3 카운트다운으로 끝까지 결과를 확인하게 만드는 대결 포맷"},
+        {"value": "asmr_satisfying", "label": "시각·청각 쾌감 ASMR & 프로세스 필름", "prompt": "초근접 접사(Macro) 시각 쾌감과 바삭·청량한 현장 사운드(ASMR)로 무아지경 반복 시청을 부르는 포맷"},
         {"value": "cinematic_mood", "label": "감성 시네마틱 브이로그·비주얼 필름", "prompt": "대사를 최소화하고 압도적 미장센, 사운드 효과(ASMR), 자막 여운으로 저장·공유를 부르는 포맷"}
       ]
     },
@@ -45,7 +48,45 @@
       "options": [
         {"value": "shock_question", "label": "충격 대사·결말 선공개 (In Media Res)", "prompt": "배경 설명 없이 가장 극적인 클라이맥스 장면이나 당황스러운 한 마디 대사로 0.5초 만에 시작"},
         {"value": "visual_contrast", "label": "강렬한 시각 대비 (Before/After·기묘한 장면)", "prompt": "설명 없이도 눈을 뗄 수 없는 극단적 시각 대비나 기묘한 구도로 첫 프레임을 장악"},
-        {"value": "myth_bust", "label": "통념 부정 ('아직도 이렇게 하세요?')", "prompt": "시청자가 당연히 맞다고 믿던 습관을 정면으로 뒤집어 끝까지 안 보고는 못 배기게 유도"}
+        {"value": "myth_bust", "label": "통념 부정 ('아직도 이렇게 하세요?')", "prompt": "시청자가 당연히 맞다고 믿던 습관을 정면으로 뒤집어 끝까지 안 보고는 못 배기게 유도"},
+        {"value": "relatable_empathy", "label": "현실 고증 과몰입 ('이거 완전 내 얘긴데?')", "prompt": "누구나 한 번쯤 겪었지만 말로 못 했던 디테일한 순간을 첫 2초에 찔러 격렬한 공감 댓글 유도"},
+        {"value": "curiosity_countdown", "label": "호기심 봉인 & 카운트다운 ('3위는 평범한데 1위가...')", "prompt": "마지막 1초에 공개될 결정적 비밀을 예고해 이탈률을 최소화하는 카운트다운 후킹"}
+      ]
+    },
+    {
+      "id": "visual_tone",
+      "label": "영상 화풍 · 비주얼 스타일",
+      "type": "select",
+      "default": "realistic_cinema",
+      "options": [
+        {"value": "realistic_cinema", "label": "초고화질 실사 시네마틱 (자연스러운 인물·상업 광고 퀄리티)", "prompt": "photorealistic 35mm commercial cinema look, natural skin texture, crisp lighting"},
+        {"value": "ugc_smartphone", "label": "리얼 스마트폰 촬영 감성 (광고 티 없는 생생한 UGC/브이로그)", "prompt": "authentic handheld iPhone/smartphone camera aesthetic, candid natural indoor/street lighting"},
+        {"value": "cute_3d_animation", "label": "귀여운 3D 캐릭터·픽사풍 애니메이션", "prompt": "charming Pixar/Disney-inspired 3D stylized character animation, soft global illumination, expressive bounce"},
+        {"value": "webtoon_anime", "label": "트렌디 웹툰·고퀄리티 일본 애니메이션풍", "prompt": "vibrant modern anime & Korean webtoon animation style, crisp cel-shading and dramatic lighting"},
+        {"value": "surreal_miniature", "label": "초현실 미니어처·디오라마·틸트시프트 아트", "prompt": "hyper-detailed miniature diorama world, tilt-shift macro lens depth of field, playful stop-motion feel"}
+      ]
+    },
+    {
+      "id": "narration_style",
+      "label": "대사 · 내레이션 · 오디오 연출",
+      "type": "select",
+      "default": "punchy_narration",
+      "options": [
+        {"value": "punchy_narration", "label": "속도감 있는 1인 내레이션 + 찰진 효과음(SFX)", "prompt": "군더더기 없는 빠른 호흡의 1인 보이스오버 내레이션과 장면 전환 타격 효과음 중심"},
+        {"value": "character_dialogue", "label": "등장인물 현장 티키타카 대화 (상황극·립싱크)", "prompt": "등장인물들이 현장에서 직접 주고받는 생동감 있는 짧은 대사와 리액션 중심"},
+        {"value": "no_voice_asmr", "label": "무대사(글로벌 겸용) — 현장음(ASMR)·BGM·행동만으로 전달", "prompt": "음성 대사 없이 직관적인 시각 행동, 생생한 폴리 사운드(ASMR), 리듬감 있는 BGM만으로 외국인도 100% 이해하게 연출"}
+      ]
+    },
+    {
+      "id": "cta_ending",
+      "label": "엔딩 · 댓글/공유 유도 장치",
+      "type": "select",
+      "default": "seamless_loop",
+      "options": [
+        {"value": "seamless_loop", "label": "무한 루프 엔딩 (끝 문장·동작이 첫 장면으로 자연 연결)", "prompt": "마지막 컷의 대사와 구도가 첫 컷 0.0초와 완벽히 맞물려 시청자가 모른 채 2번 이상 재생하게 설계"},
+        {"value": "debate_comment", "label": "댓글 논쟁·밸런스 투표 유발 ('여러분이라면 A vs B?')", "prompt": "결말에서 의견이 반반으로 갈리는 질문을 던져 댓글창 토론과 알고리즘 버프를 폭발시키도록 설계"},
+        {"value": "save_share_hook", "label": "저장·친구 공유 유도 ('나중에 꼭 쓰게 지금 저장하세요')", "prompt": "실용적 요약이나 여운 있는 한 문장으로 북마크(저장)와 단톡방/DM 공유를 부르도록 설계"},
+        {"value": "profile_cta", "label": "프로필 링크 · 고정 댓글 자연 클릭 유도", "prompt": "광고 거부감 없이 궁금증을 최고조로 끌어올려 고정 댓글이나 프로필 링크를 스스로 누르게 설계"}
       ]
     },
     {

@@ -18,6 +18,7 @@ import {
   Eye,
   FileJson,
   FileText,
+  Film,
   FolderKanban,
   HelpCircle,
   Keyboard,
@@ -47,6 +48,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import BeginnerJourneyNavigator from "@/components/BeginnerJourneyNavigator";
 import BeginnerWizard, {
   BeginnerVisualDiagram,
 } from "@/components/BeginnerWizard";
@@ -74,7 +76,9 @@ import {
 import { evaluateRubricCoverage } from "@/lib/rubric-checker";
 import {
   applyShareTokenToSession,
+  buildMusicToMvBridge,
   collectUserHighlightTerms,
+  computeBeginnerJourney,
   createInitialWorkspaceStore,
   encodeShareState,
   estimateTokenCount,
@@ -163,8 +167,14 @@ export default function PromptStudio({
   const [flashKey, setFlashKey] = useState(0);
   const [justUpdatedBadge, setJustUpdatedBadge] = useState(false);
 
-  // 단계별 복사 완료 추적
+  // 단계별 복사 완료 추적 + 생초보 여정 상태 추적
   const [copiedSteps, setCopiedSteps] = useState<Record<string, boolean>>({});
+  const [topicSkippedPacks, setTopicSkippedPacks] = useState<
+    Record<string, boolean>
+  >({});
+  const [copiedTrackParts, setCopiedTrackParts] = useState<
+    Record<string, { style?: boolean; lyrics?: boolean }>
+  >({});
 
   // 슬롯 이름 편집 & 커스텀 프리셋 추가 인라인 폼 상태
   const [renamingSlot, setRenamingSlot] = useState(false);
@@ -185,6 +195,7 @@ export default function PromptStudio({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const helpSearchInputRef = useRef<HTMLInputElement | null>(null);
   const outputSectionRef = useRef<HTMLDivElement | null>(null);
+  const splitterTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const updateBadgeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
@@ -562,6 +573,75 @@ export default function PromptStudio({
     [workspace.customPresets, activePackId]
   );
 
+  // 생초보 실시간 진행 상태 & 다음 단계 도우미 계산
+  const currentTrackCopyKey = `${activePackId}:${safeBlockIdx}`;
+  const currentTrackCopiedState = copiedTrackParts[currentTrackCopyKey] ?? {};
+
+  const hasTopicReady = useMemo(() => {
+    const primaryKey = findPrimaryTextVarId(activeManifest);
+    const hasTypedIdea = primaryKey
+      ? Boolean((packState.values[primaryKey] ?? "").trim())
+      : false;
+    const anyPresetOn =
+      activePackMeta.presets.some((pr) =>
+        isPresetActive(pr, packState.values)
+      ) ||
+      packCustomPresets.some((pr) => isPresetActive(pr, packState.values));
+    return (
+      hasTypedIdea || anyPresetOn || Boolean(topicSkippedPacks[activePackId])
+    );
+  }, [
+    activeManifest,
+    packState.values,
+    activePackMeta.presets,
+    packCustomPresets,
+    topicSkippedPacks,
+    activePackId,
+  ]);
+
+  const beginnerJourney = useMemo(
+    () =>
+      computeBeginnerJourney({
+        packId: activePackId,
+        hasTopicReady,
+        hasCopiedPrompt: Boolean(
+          copiedSteps[`${activePackId}:${activeStep.id}`]
+        ),
+        parsedBlockCount: parsedBlocks.length,
+        doneBlockCount: doneSet.size,
+        currentBlockKind: currentBlock?.kind,
+        trackStyleCopied: Boolean(currentTrackCopiedState.style),
+        trackLyricsCopied: Boolean(currentTrackCopiedState.lyrics),
+        hasLyricsInCurrentTrack: Boolean(currentTrackParts.lyrics),
+      }),
+    [
+      activePackId,
+      hasTopicReady,
+      copiedSteps,
+      activeStep.id,
+      parsedBlocks.length,
+      doneSet.size,
+      currentBlock?.kind,
+      currentTrackCopiedState.style,
+      currentTrackCopiedState.lyrics,
+      currentTrackParts.lyrics,
+    ]
+  );
+
+  // 음악 탭 및 통합 캠페인 탭의 분할 도우미에 저장된 TRACK 블록 목록 (뮤직비디오 원클릭 연동용)
+  const savedMusicTracks: SplitBlock[] = useMemo(() => {
+    const fromMusic = splitBlocks(
+      session.pack_states.music?.blocks_output ?? ""
+    ).filter((b) => b.kind === "TRACK");
+    const fromCampaign = splitBlocks(
+      session.pack_states.brand_campaign?.blocks_output ?? ""
+    ).filter((b) => b.kind === "TRACK");
+    return [...fromMusic, ...fromCampaign];
+  }, [
+    session.pack_states.music?.blocks_output,
+    session.pack_states.brand_campaign?.blocks_output,
+  ]);
+
   const selectPack = (packId: string) => {
     updateSession((prev) => ({ ...prev, active_pack: packId }));
     setStepIndex(0);
@@ -803,6 +883,65 @@ export default function PromptStudio({
     );
   };
 
+  // 🎵 음악 → 🎬 뮤직비디오 원클릭 브릿지
+  const handleBridgeMusicToMv = useCallback(
+    (specificTrack?: SplitBlock) => {
+      const { mvValues, summary } = buildMusicToMvBridge(
+        suite,
+        session,
+        specificTrack
+      );
+      setCustomPromptDraft(null);
+      updateSession((prev) => ({
+        ...prev,
+        active_pack: "music_video",
+        pack_states: {
+          ...prev.pack_states,
+          music_video: {
+            ...prev.pack_states.music_video,
+            values: mvValues,
+          },
+        },
+      }));
+      setMainTab("oneshot");
+      setOneshotMode("oneshot");
+      setStepIndex(0);
+      showToast(`🎬 ${summary}`);
+    },
+    [suite, session, updateSession, showToast]
+  );
+
+  // 클립보드에 복사해 둔 Suno/Udio 가사·트랙을 뮤직비디오에 즉시 연동
+  const handlePasteClipboardSongToMv = async () => {
+    try {
+      const clip = (await navigator.clipboard.readText()).trim();
+      if (!clip) {
+        showToast("클립보드가 비어 있습니다. 먼저 가사나 곡 정보를 복사해 주세요.");
+        return;
+      }
+      setCustomPromptDraft(null);
+      updateSession((prev) => ({
+        ...prev,
+        pack_states: {
+          ...prev.pack_states,
+          music_video: {
+            ...prev.pack_states.music_video,
+            values: {
+              ...prev.pack_states.music_video.values,
+              music_source_mode: "from_suno_udio_song",
+              song_info: clip,
+            },
+          },
+        },
+      }));
+      showToast(
+        "🎵 클립보드의 가사·곡 정보를 불러오고 '1:1 비트·가사 정밀 싱크' 모드로 설정했습니다!"
+      );
+    } catch {
+      showToast("좌측 '곡 분위기·BPM·완성 가사' 입력칸에 Ctrl+V로 직접 붙여넣어 주세요.");
+    }
+  };
+
   const handleShareUrl = async () => {
     try {
       const token = encodeShareState(session, suite);
@@ -910,6 +1049,14 @@ export default function PromptStudio({
       return;
     }
     setCustomPromptDraft(null);
+    setTopicSkippedPacks((prev) => ({ ...prev, [activePackId]: false }));
+    setCopiedSteps((prev) => {
+      const next = { ...prev };
+      for (const k of Object.keys(next)) {
+        if (k.startsWith(`${activePackId}:`)) delete next[k];
+      }
+      return next;
+    });
     updateSession((prev) => ({
       ...prev,
       pack_states: {
@@ -931,6 +1078,9 @@ export default function PromptStudio({
       return;
     }
     setCustomPromptDraft(null);
+    setTopicSkippedPacks({});
+    setCopiedSteps({});
+    setCopiedTrackParts({});
     updateSession(createDefaultUnifiedSession(suite));
     setStepIndex(0);
     setSelectedBlockIdx(0);
@@ -939,6 +1089,7 @@ export default function PromptStudio({
 
   const setSplitterText = useCallback(
     (text: string) => {
+      setCopiedTrackParts({});
       updateSession((prev) => ({
         ...prev,
         pack_states: {
@@ -954,6 +1105,44 @@ export default function PromptStudio({
     },
     [updateSession, activePackId]
   );
+
+  // 생초보 3단계 도우미: 클립보드에서 AI 답변을 읽어 즉시 분할 도우미로 넣고 전환
+  const handlePasteAiResponseToSplitter = async () => {
+    setMainTab("splitter");
+    try {
+      const clip = (await navigator.clipboard.readText()).trim();
+      if (clip) {
+        setSplitterText(clip);
+        outputSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+        showToast(
+          "🧩 클립보드의 AI 답변을 붙여넣고 조각별로 나눴습니다! 이제 4단계 버튼을 누르세요!"
+        );
+        return;
+      }
+    } catch {
+      // 클립보드 권한 차단 시 수동 붙여넣기 포커스로 유도
+    }
+    setTimeout(() => {
+      outputSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+      splitterTextareaRef.current?.focus();
+    }, 60);
+    showToast("열린 분할 도우미 입력칸에 Ctrl+V로 AI 답변을 붙여넣어 주세요!");
+  };
+
+  // 생초보 도우미 신호등 클릭 시 해당 위치/탭으로 이동
+  const handleJumpToJourneyStage = (stageNum: number) => {
+    if (stageNum === 1) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (stageNum === 2) {
+      if (mainTab === "splitter") setMainTab("oneshot");
+      outputSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+    } else if (stageNum >= 3) {
+      if (beginnerJourney.needsSplitterStage) {
+        setMainTab("splitter");
+        outputSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+  };
 
   const sendTextToSplitter = (text: string, sourceLabel: string) => {
     const trimmed = text.trim();
@@ -1029,10 +1218,24 @@ export default function PromptStudio({
       part === "style" ? currentTrackParts.style : currentTrackParts.lyrics;
     if (!text) return;
     await navigator.clipboard.writeText(text);
+
+    const key = `${activePackId}:${safeBlockIdx}`;
+    const prevPartState = copiedTrackParts[key] ?? {};
+    const nextPartState = { ...prevPartState, [part]: true };
+    setCopiedTrackParts((prev) => ({ ...prev, [key]: nextPartState }));
+
+    // Style과 Lyrics를 모두 복사했거나(또는 가사 없는 연주곡의 Style을 복사했을 때) 자동으로 완료 체크!
+    const styleReady = !currentTrackParts.style || Boolean(nextPartState.style);
+    const lyricsReady =
+      !currentTrackParts.lyrics || Boolean(nextPartState.lyrics);
+    if (styleReady && lyricsReady) {
+      markCurrentBlockDone(safeBlockIdx);
+    }
+
     showToast(
       part === "style"
-        ? `🎵 [${currentBlock.title}] Style 태그만 복사했습니다! Suno/Udio의 Style 칸에 붙여넣으세요.`
-        : `🎤 [${currentBlock.title}] 메타태그 가사(Lyrics)만 복사했습니다! Lyrics 칸에 붙여넣으세요.`
+        ? `🎵 [${currentBlock.title}] Style 태그 복사 완료! 이어서 가사(Lyrics)도 복사해 Suno에 넣으세요.`
+        : `🎤 [${currentBlock.title}] 가사(Lyrics) 복사 완료! Suno의 Lyrics 칸에 붙여넣고 Create를 누르세요.`
     );
   };
 
@@ -1433,61 +1636,79 @@ export default function PromptStudio({
             onSelectBlockIdx={setSelectedBlockIdx}
             onCopyCurrentBlock={copyCurrentBlock}
             onCopyTrackPart={copyTrackPart}
+            trackStyleCopied={Boolean(currentTrackCopiedState.style)}
+            trackLyricsCopied={Boolean(currentTrackCopiedState.lyrics)}
+            onBridgeMusicToMv={handleBridgeMusicToMv}
             onDownloadFile={downloadTextFile}
             onExitWizard={() => setWizardActive(false)}
             showToast={showToast}
           />
         ) : (
           <>
-            {/* 초보자 원클릭 마법사 & 한장 그림 안내 배너 (쉬운 3클릭 모드에서 표시) */}
-            {session.easy_mode && (
-              <section
-                className={`rounded-2xl border px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 ${
-                  isLight
-                    ? "border-amber-300 bg-gradient-to-r from-amber-50 via-emerald-50/60 to-indigo-50"
-                    : "border-amber-400/30 bg-gradient-to-r from-amber-950/30 via-emerald-950/20 to-indigo-950/30"
-                }`}
-              >
-                <div className="flex items-center gap-2 text-xs sm:text-sm">
-                  <span className="text-lg">🌱</span>
-                  <span className="font-bold">
-                    처음이라 화면이 어렵게 느껴지시나요?
-                  </span>
-                  <span
-                    className={`hidden md:inline text-xs ${
-                      isLight ? "text-slate-600" : "text-slate-300"
-                    }`}
-                  >
-                    복잡한 메뉴를 모두 숨기고 한 단계씩 큰 카드로 안내해 드립니다!
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setHelpTab("diagram");
-                      setHelpOpen(true);
-                    }}
-                    className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
-                      isLight
-                        ? "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
-                        : "border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"
-                    }`}
-                  >
-                    <MapIcon className="h-3.5 w-3.5 text-emerald-400" />
-                    <span>한장 그림 가이드</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setWizardActive(true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 py-1.5 text-xs font-black text-slate-950 shadow-sm hover:bg-amber-300 transition"
-                  >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    <span>초보자 마법사로 쉽게 만들기 →</span>
-                  </button>
-                </div>
-              </section>
-            )}
+            {/* 🧭 생초보자 실시간 진행 상태(신호등) & 원터치 다음 단계 도우미 */}
+            <BeginnerJourneyNavigator
+              packId={activePackId}
+              packShortName={activePackMeta.shortName}
+              journey={beginnerJourney}
+              firstPreset={activePackMeta.presets[0]}
+              currentBlock={currentBlock}
+              safeBlockIdx={safeBlockIdx}
+              totalBlocks={parsedBlocks.length}
+              trackStyleAvailable={Boolean(currentTrackParts.style)}
+              trackLyricsAvailable={Boolean(currentTrackParts.lyrics)}
+              trackStyleCopied={Boolean(currentTrackCopiedState.style)}
+              trackLyricsCopied={Boolean(currentTrackCopiedState.lyrics)}
+              srtCueCount={editCueSheet.count}
+              generatorLaunchers={activeGeneratorLaunchers}
+              isLight={isLight}
+              onApplyFirstPreset={() => {
+                if (activePackMeta.presets[0]) {
+                  applyPreset(activePackMeta.presets[0]);
+                }
+              }}
+              onSkipTopicToStage2={() => {
+                setTopicSkippedPacks((prev) => ({
+                  ...prev,
+                  [activePackId]: true,
+                }));
+                showToast(
+                  "👍 주제는 AI가 가장 매력적인 소재로 자동 설계합니다! 이제 2단계 버튼을 눌러 AI에 붙여넣으세요."
+                );
+              }}
+              onJumpToStage={handleJumpToJourneyStage}
+              onCopyPrompt={handleCopyPrompt}
+              onCopyAndLaunchAi={handleCopyAndLaunchAi}
+              onPasteAiResponseToSplitter={handlePasteAiResponseToSplitter}
+              onLoadSplitterSample={() => {
+                setMainTab("splitter");
+                setSplitterText(SAMPLE_SPLITTER_TEXT);
+                outputSectionRef.current?.scrollIntoView({
+                  behavior: "smooth",
+                });
+                showToast(
+                  "연습용 샘플을 넣었습니다! 4단계 버튼을 눌러 조각별 복사를 체험해 보세요."
+                );
+              }}
+              onCopyCurrentBlockNext={() => copyCurrentBlock(true)}
+              onCopyTrackPart={copyTrackPart}
+              onBridgeMusicToMv={handleBridgeMusicToMv}
+              onCarryTopicToPack={(targetId) => {
+                syncTopicAcrossAllPacks();
+                selectPack(targetId);
+              }}
+              onDownloadSrt={() => {
+                downloadTextFile(
+                  editCueSheet.srt,
+                  `${activePackId}_subtitles.srt`,
+                  "text/plain;charset=utf-8"
+                );
+                showToast(
+                  "💬 영상 편집기용 자막 초안(.srt) 파일을 저장했습니다!"
+                );
+              }}
+              onResetCurrentPack={handleResetCurrentPack}
+              onOpenWizard={() => setWizardActive(true)}
+            />
         {/* 다중 프로젝트 슬롯 & 안전한 초기화 관리 바 */}
         <section
           className={`rounded-2xl border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 ${
@@ -1652,19 +1873,104 @@ export default function PromptStudio({
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={syncTopicAcrossAllPacks}
-              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+            <div className="flex flex-wrap items-center gap-2">
+              {activePackId === "music" && (
+                <button
+                  type="button"
+                  onClick={() => handleBridgeMusicToMv()}
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-indigo-600 px-3.5 py-1.5 text-xs font-black text-white shadow-md hover:from-fuchsia-500 hover:to-indigo-500 transition"
+                >
+                  <Film className="h-3.5 w-3.5" />
+                  <span>이 음악으로 뮤직비디오 만들기 →</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={syncTopicAcrossAllPacks}
+                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                  isLight
+                    ? "border-indigo-300 bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
+                    : "border-indigo-400/40 bg-indigo-500/10 text-indigo-200 hover:bg-indigo-500/20"
+                }`}
+              >
+                <Share2 className="h-3.5 w-3.5" />
+                <span>현재 주제를 모든 카테고리에 공유</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 🎬 뮤직비디오 탭 전용: 🎵 음악 카테고리와 연결하는 원클릭 브릿지 패널 */}
+          {activePackId === "music_video" && (
+            <div
+              className={`mt-3 rounded-xl border p-3 flex flex-wrap items-center justify-between gap-2 ${
                 isLight
-                  ? "border-indigo-300 bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
-                  : "border-indigo-400/40 bg-indigo-500/10 text-indigo-200 hover:bg-indigo-500/20"
+                  ? "border-fuchsia-200 bg-fuchsia-50/70"
+                  : "border-fuchsia-500/30 bg-fuchsia-950/20"
               }`}
             >
-              <Share2 className="h-3.5 w-3.5" />
-              <span>현재 주제를 모든 카테고리에 공유</span>
-            </button>
-          </div>
+              <div className="flex items-center gap-2 text-xs">
+                <Music
+                  className={`h-4 w-4 shrink-0 ${
+                    isLight ? "text-fuchsia-700" : "text-fuchsia-300"
+                  }`}
+                />
+                <span
+                  className={`font-bold ${
+                    isLight ? "text-fuchsia-950" : "text-fuchsia-100"
+                  }`}
+                >
+                  만든 음악으로 뮤직비디오 만들기:
+                </span>
+                <span
+                  className={`hidden md:inline ${
+                    isLight ? "text-slate-600" : "text-slate-300"
+                  }`}
+                >
+                  음악 탭의 장르·보컬·가사를 가져와 비주얼 스타일과 립싱크 컷을 자동 매칭합니다
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleBridgeMusicToMv()}
+                  className="inline-flex items-center gap-1 rounded-lg bg-fuchsia-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-fuchsia-500 transition"
+                >
+                  <Music className="h-3.5 w-3.5" />
+                  <span>🎵 음악 탭 설정·가사 불러오기</span>
+                </button>
+
+                {savedMusicTracks.slice(0, 3).map((tr, i) => (
+                  <button
+                    key={`${tr.title}-${i}`}
+                    type="button"
+                    onClick={() => handleBridgeMusicToMv(tr)}
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition ${
+                      isLight
+                        ? "border-fuchsia-300 bg-white text-fuchsia-800 hover:bg-fuchsia-100"
+                        : "border-fuchsia-400/40 bg-fuchsia-500/15 text-fuchsia-100 hover:bg-fuchsia-500/25"
+                    }`}
+                  >
+                    <span>TRACK {tr.number}로 MV 세팅</span>
+                  </button>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={handlePasteClipboardSongToMv}
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                    isLight
+                      ? "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                      : "border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800"
+                  }`}
+                >
+                  <ClipboardPaste className="h-3.5 w-3.5" />
+                  <span>클립보드 가사 붙여넣기 (1:1 싱크)</span>
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* 추천 프리셋 + 내 커스텀 프리셋 칩 */}
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -2762,6 +3068,7 @@ export default function PromptStudio({
                 )}
 
                 <textarea
+                  ref={splitterTextareaRef}
                   rows={4}
                   value={packState.blocks_output}
                   onChange={(e) => setSplitterText(e.target.value)}
@@ -2953,10 +3260,8 @@ export default function PromptStudio({
                             </div>
                           )}
 
-                          {/* TRACK 블록 전용: Suno/Udio용 Style 태그 / Lyrics 가사 개별 원클릭 복사 */}
-                          {currentBlock.kind === "TRACK" &&
-                            (currentTrackParts.style ||
-                              currentTrackParts.lyrics) && (
+                          {/* TRACK 블록 전용: Suno/Udio용 Style 태그 / Lyrics 가사 개별 원클릭 복사 + 이 트랙으로 뮤직비디오 제작 연동 */}
+                          {currentBlock.kind === "TRACK" && (
                               <div
                                 className={`flex flex-wrap items-center gap-2 rounded-xl border p-2.5 ${
                                   isLight
@@ -2971,20 +3276,31 @@ export default function PromptStudio({
                                       : "text-indigo-200"
                                   }`}
                                 >
-                                  Suno/Udio 칸별 복사:
+                                  음악 활용:
                                 </span>
                                 {currentTrackParts.style && (
                                   <button
                                     type="button"
                                     onClick={() => copyTrackPart("style")}
                                     className={`inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-bold transition ${
-                                      isLight
-                                        ? "border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100"
-                                        : "border-indigo-400/40 bg-indigo-500/20 text-indigo-100 hover:bg-indigo-500/30"
+                                      currentTrackCopiedState.style
+                                        ? isLight
+                                          ? "border-emerald-400 bg-emerald-50 text-emerald-800"
+                                          : "border-emerald-400/50 bg-emerald-500/20 text-emerald-200"
+                                        : isLight
+                                          ? "border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100"
+                                          : "border-indigo-400/40 bg-indigo-500/20 text-indigo-100 hover:bg-indigo-500/30"
                                     }`}
                                   >
-                                    <Music className="h-3.5 w-3.5" />
-                                    <span>Style 태그만 복사</span>
+                                    {currentTrackCopiedState.style ? (
+                                      <Check className="h-3.5 w-3.5" />
+                                    ) : (
+                                      <Music className="h-3.5 w-3.5" />
+                                    )}
+                                    <span>
+                                      Style 태그만 복사
+                                      {currentTrackCopiedState.style ? " ✓" : ""}
+                                    </span>
                                   </button>
                                 )}
                                 {currentTrackParts.lyrics && (
@@ -2992,15 +3308,36 @@ export default function PromptStudio({
                                     type="button"
                                     onClick={() => copyTrackPart("lyrics")}
                                     className={`inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-bold transition ${
-                                      isLight
-                                        ? "border-fuchsia-300 bg-fuchsia-50 text-fuchsia-800 hover:bg-fuchsia-100"
-                                        : "border-fuchsia-400/40 bg-fuchsia-500/20 text-fuchsia-100 hover:bg-fuchsia-500/30"
+                                      currentTrackCopiedState.lyrics
+                                        ? isLight
+                                          ? "border-emerald-400 bg-emerald-50 text-emerald-800"
+                                          : "border-emerald-400/50 bg-emerald-500/20 text-emerald-200"
+                                        : isLight
+                                          ? "border-fuchsia-300 bg-fuchsia-50 text-fuchsia-800 hover:bg-fuchsia-100"
+                                          : "border-fuchsia-400/40 bg-fuchsia-500/20 text-fuchsia-100 hover:bg-fuchsia-500/30"
                                     }`}
                                   >
-                                    <Mic className="h-3.5 w-3.5" />
-                                    <span>가사(Lyrics)만 복사</span>
+                                    {currentTrackCopiedState.lyrics ? (
+                                      <Check className="h-3.5 w-3.5" />
+                                    ) : (
+                                      <Mic className="h-3.5 w-3.5" />
+                                    )}
+                                    <span>
+                                      가사(Lyrics)만 복사
+                                      {currentTrackCopiedState.lyrics ? " ✓" : ""}
+                                    </span>
                                   </button>
                                 )}
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleBridgeMusicToMv(currentBlock)
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-fuchsia-600 to-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:from-fuchsia-500 hover:to-indigo-500 transition"
+                                >
+                                  <Film className="h-3.5 w-3.5" />
+                                  <span>이 트랙으로 뮤직비디오 만들기 →</span>
+                                </button>
                               </div>
                             )}
 
@@ -3035,7 +3372,7 @@ export default function PromptStudio({
         )}
       </main>
 
-      {/* 📱 모바일 전용 하단 고정 플로팅 복사 액션 바 (마법사 모드가 아닐 때 lg 미만에서만 노출) */}
+      {/* 📱 모바일 전용 하단 고정 플로팅 다음 단계 액션 바 (생초보 여정 실시간 연동) */}
       {!wizardMode && (
       <div
         className={`lg:hidden fixed bottom-0 inset-x-0 z-40 border-t px-4 py-2.5 backdrop-blur-md flex items-center justify-between gap-2 ${
@@ -3044,47 +3381,75 @@ export default function PromptStudio({
             : "border-slate-800 bg-[#070b14]/95 shadow-2xl"
         }`}
       >
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           <span
-            className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
-              isLight
-                ? "bg-amber-100 text-amber-900"
-                : "bg-amber-500/20 text-amber-200"
+            className={`truncate rounded-full px-2.5 py-1 text-[11px] font-extrabold ${
+              beginnerJourney.isAllComplete
+                ? "bg-emerald-500 text-slate-950"
+                : isLight
+                  ? "bg-indigo-100 text-indigo-900"
+                  : "bg-indigo-500/25 text-indigo-200"
             }`}
           >
-            준비도 {coach.readinessScore}%
+            {beginnerJourney.mobileBadge}
           </span>
-          <button
-            type="button"
-            onClick={() =>
-              outputSectionRef.current?.scrollIntoView({ behavior: "smooth" })
-            }
-            className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${neutralBtn}`}
-          >
-            미리보기 이동
-          </button>
         </div>
 
-        {mainTab === "splitter" && parsedBlocks.length > 0 ? (
+        {beginnerJourney.currentStage === 1 && !beginnerJourney.isAllComplete ? (
+          <button
+            type="button"
+            onClick={() => {
+              if (activePackMeta.presets[0]) {
+                applyPreset(activePackMeta.presets[0]);
+              }
+            }}
+            className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-black text-slate-950 shadow-md"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>예시 채우고 2단계로 →</span>
+          </button>
+        ) : beginnerJourney.currentStage === 3 &&
+          beginnerJourney.needsSplitterStage &&
+          !beginnerJourney.isAllComplete ? (
+          <button
+            type="button"
+            onClick={handlePasteAiResponseToSplitter}
+            className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-black text-slate-950 shadow-md"
+          >
+            <ClipboardPaste className="h-3.5 w-3.5" />
+            <span>AI 답변 꽂고 쪼개기 →</span>
+          </button>
+        ) : beginnerJourney.currentStage === 4 &&
+          parsedBlocks.length > 0 &&
+          !beginnerJourney.isAllComplete ? (
           <button
             type="button"
             onClick={() => copyCurrentBlock(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-black text-slate-950 shadow-md"
+            className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-black text-slate-950 shadow-md"
           >
             <Check className="h-4 w-4" />
             <span>
-              복사 후 다음 ({safeBlockIdx + 1}/{parsedBlocks.length}) →
+              조각 복사 ({safeBlockIdx + 1}/{parsedBlocks.length}) →
             </span>
+          </button>
+        ) : beginnerJourney.isAllComplete && activePackId === "music" ? (
+          <button
+            type="button"
+            onClick={() => handleBridgeMusicToMv(currentBlock)}
+            className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-fuchsia-600 px-4 py-2 text-xs font-black text-white shadow-md"
+          >
+            <Film className="h-3.5 w-3.5" />
+            <span>이 노래로 뮤비 만들기 →</span>
           </button>
         ) : (
           <button
             type="button"
             onClick={handleCopyPrompt}
             disabled={!renderedResult.ok && customPromptDraft === null}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-black text-slate-950 shadow-md"
+            className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-black text-slate-950 shadow-md"
           >
             <Copy className="h-4 w-4" />
-            <span>프롬프트 복사</span>
+            <span>주문서 복사하기</span>
           </button>
         )}
       </div>

@@ -2,9 +2,9 @@
 아래 조건을 바탕으로 **1~4단계를 한 번에 한 단계씩만** 진행하고, 매 단계 끝마다 제 선택과 확인을 기다려 주세요.
 
 [숏폼 제작 조건]
-- 배포 채널: {{platform_channel}}
-- 목표 길이: {{duration}}
+- 배포 채널: {{platform_channel}} / 목표 길이: {{duration}}
 - 포맷: {{format}} / 첫 3초 전략: {{hook_style}}
+- 화풍·비주얼: {{visual_tone}} / 오디오·대사: {{narration_style}} / 엔딩 장치: {{cta_ending}}
 - 타깃 AI 영상 도구: {{video_tool}}
 - 주제 / 소재: {{idea}}
 

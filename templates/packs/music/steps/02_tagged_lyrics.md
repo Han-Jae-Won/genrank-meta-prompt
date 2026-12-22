@@ -4,7 +4,7 @@
 {{input:chosen_song_concept}}
 
 [가사 조건]
-- 언어: {{lyric_lang}} / 보컬: {{vocal_type}} / 템포: {{tempo_energy}}
+- 언어: {{lyric_lang}} / 보컬: {{vocal_type}} / 템포: {{tempo_energy}} / 전개 구성: {{song_structure}}
 
 {{include:shared/music_tool_rules.md}}
 

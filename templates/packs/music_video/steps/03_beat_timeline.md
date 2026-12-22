@@ -4,8 +4,10 @@
 {{input:mv_visual_bible}}
 
 [곡 정보 및 조건]
+- 음악 연동·립싱크 기준: {{music_source_mode}}
 - 곡 정보·가사: {{song_info}}
-- 연출 구조: {{mv_structure}} / 화면비: {{aspect}} / 도구: {{video_tool}}
+- 연출 구조: {{mv_structure}} / 카메라 호흡: {{camera_pacing}} / 색감: {{color_lighting}}
+- 화면비: {{aspect}} / 도구: {{video_tool}}
 
 [작성 항목]
 1. **구간별 에너지 그래프**: Intro → Verse → Pre-Chorus → Chorus → Bridge → Outro 구간별 감정 온도와 색감 변화

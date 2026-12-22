@@ -112,6 +112,21 @@
           "value": "travel_dining",
           "label": "여행·외식·주말 코스 설계",
           "prompt": "여행자·모임 총무가 지역별·AI별로 엇갈리는 추천 장소/브랜드를 비교해 실패 없는 동선과 대안을 짜는 라이프스타일 영역"
+        },
+        {
+          "value": "health_habit",
+          "label": "건강 · 웰니스 · 수면 · 루틴 선택",
+          "prompt": "영양제, 운동 앱, 수면/멘탈케어 솔루션을 고르는 생활인이 AI별 추천 근거 출처(의학 뉴스 vs 광고 블로그)를 판별해 현명한 건강 결정을 내리는 영역"
+        },
+        {
+          "value": "education_learning",
+          "label": "학습 · 외국어 · 자격증 · 교육 코스 선택",
+          "prompt": "학생·직장인 학습자가 수많은 강의·학습 도구 중 실제 커뮤니티 검증과 AI 추천 추이가 일치하는 진짜 알짜 학습 도구를 고르는 영역"
+        },
+        {
+          "value": "b2b_workflow",
+          "label": "팀 협업 · 스타트업 의사결정 · 실무 자동화",
+          "prompt": "스타트업 대표·PM이 사내 도입 툴이나 파트너 솔루션을 선정할 때 글로벌/국내 AI 추천 격차와 근거 문서를 1장 품의서로 변환하는 B2B 실무 영역"
         }
       ]
     },
@@ -183,6 +198,57 @@
           "value": "delta_region",
           "label": "2축 집중: 주간 순위 변화 모멘텀 + 지역 비교",
           "prompt": "[주간 순위 변화/모멘텀]과 [지역별 격차] 2가지 이상의 축을 결합해 시간·공간에 따른 AI 추천 지형 변화를 포착"
+        }
+      ]
+    },
+    {
+      "id": "ui_theme_style",
+      "label": "UI 디자인 시스템 · 비주얼 무드",
+      "type": "select",
+      "default": "modern_saas_clean",
+      "options": [
+        {
+          "value": "modern_saas_clean",
+          "label": "토스·리니어(Linear)풍 직관적 모던 SaaS (고가독성 다크/라이트)",
+          "prompt": "여백과 타이포그래피 위계가 명확하고 첫눈에 핵심 숫자가 읽히는 토스/Linear 스타일 모던 클린 UI"
+        },
+        {
+          "value": "editorial_object",
+          "label": "영수증·티켓·처방전·신문 같은 실물 오브제 메타포 UI",
+          "prompt": "일반 웹 대시보드 느낌을 완전히 지우고 종이 질감 영수증, 탑승권, 진단 처방전, 매거진 지면처럼 소장·캡처하고 싶은 오브제 메타포 UI"
+        },
+        {
+          "value": "playful_gamified",
+          "label": "게이미피케이션 · 카드 대결 · 마이크로 인터랙션 강조 UI",
+          "prompt": "즉각적인 게이지 애니메이션, 결과 카드 뒤집기, 배지 획득처럼 손맛과 공유 쾌감이 살아있는 인터랙티브 게임형 UI"
+        },
+        {
+          "value": "bento_high_contrast",
+          "label": "애플풍 벤토 그리드(Bento Grid) & 고대비 비주얼 카드 UI",
+          "prompt": "핵심 지표와 인사이트가 정교한 Bento Grid 타일 구조로 배치되어 모바일과 데스크톱 모두 한 화면에 요약되는 고대비 카드 UI"
+        }
+      ]
+    },
+    {
+      "id": "mvp_scope",
+      "label": "구현 범위 · 서비스 밀도",
+      "type": "select",
+      "default": "full_deploy_ready",
+      "options": [
+        {
+          "value": "full_deploy_ready",
+          "label": "즉시 배포 완성형 MVP (핵심 E2E + 서버 캐싱 + 공유 카드 + 폴백)",
+          "prompt": "심사위원이 배포 URL을 열자마자 막힘없이 끝까지 체험하고 공유할 수 있는 무결점 프로덕션 MVP 범위"
+        },
+        {
+          "value": "viral_micro_tool",
+          "label": "30초 체험 · 초경량 바이럴 마이크로 툴 (단일 킬러 기능 집중)",
+          "prompt": "부가 메뉴를 과감히 덜어내고 단 하나의 강렬한 입력→변환→SNS 카드 공유 경험에 모든 완성도를 몰아넣은 초경량 바이럴 툴"
+        },
+        {
+          "value": "deep_action_workspace",
+          "label": "심층 분석 & 주간 비교·액션 리포트 내보내기 워크스페이스",
+          "prompt": "내 조건 북마크, 주차별 변동 비교, 실행 체크리스트(.md/클립보드) 내보내기까지 갖춘 실무 재방문형 워크스페이스"
         }
       ]
     },

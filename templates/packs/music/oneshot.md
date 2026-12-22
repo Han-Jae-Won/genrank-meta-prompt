@@ -6,6 +6,8 @@
 - 장르·사운드 결: {{genre}}
 - 보컬 구성: {{vocal_type}}
 - 템포 & 에너지: {{tempo_energy}}
+- 곡 길이·전개 구성: {{song_structure}}
+- 주력 악기·사운드 질감: {{instrument_focus}}
 - 가사 언어: {{lyric_lang}}
 - 곡 주제 / 키워드: {{theme}}
 

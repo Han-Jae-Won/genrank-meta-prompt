@@ -22,9 +22,14 @@
         {"value": "kpop_dance", "label": "트렌디 K-Pop / 신스팝 / 댄스", "prompt": "Modern K-Pop / Synth-pop / UK Garage & Nu-disco influence"},
         {"value": "citypop_rnb", "label": "감성 시티팝 / 그루비 R&B", "prompt": "Retro-modern City Pop / Neo-Soul & Smooth R&B"},
         {"value": "indie_pop", "label": "청량 어쿠스틱 / 인디 팝·밴드 사운드", "prompt": "Warm Acoustic Indie Pop / Bright Band Rock"},
-        {"value": "hiphop_trap", "label": "힙합 / 멜로딕 랩 / 일렉트로닉 비트", "prompt": "Punchy Melodic Hip-Hop / Modern Trap & Electronic Bass"},
-        {"value": "ballad_ost", "label": "서정적 발라드 / 드라마·웹툰 OST", "prompt": "Cinematic K-Drama OST Ballad with Piano and Lush Strings"},
-        {"value": "lofi_jazz", "label": "로파이 칠합 / 카페 재즈 / BGM", "prompt": "Warm Lo-fi Chillhop / Cozy Cafe Jazz Piano & Brush Drums"}
+        {"value": "rock_band", "label": "청춘 록 밴드 / 애니송 / 팝 펑크", "prompt": "Energetic J-Rock & K-Band Anime Opening / Driving Electric Guitar Rock"},
+        {"value": "hiphop_trap", "label": "힙합 / 멜로딕 랩 / 트랩 비트", "prompt": "Punchy Melodic Hip-Hop / Modern Trap & Heavy 808 Bass"},
+        {"value": "edm_house", "label": "페스티벌 EDM / 퓨처 하우스 / 일렉트로닉", "prompt": "Euphoric Festival EDM / Melodic Future House & Synth Drop"},
+        {"value": "ballad_ost", "label": "서정적 발라드 / 드라마·웹툰 OST", "prompt": "Cinematic K-Drama OST Ballad with Grand Piano and Lush Strings"},
+        {"value": "acoustic_folk", "label": "담백한 포크 / 통기타 싱어송라이터", "prompt": "Intimate Fingerpicked Acoustic Folk / Singer-Songwriter Warmth"},
+        {"value": "lofi_jazz", "label": "로파이 칠합 / 카페 재즈 / BGM", "prompt": "Warm Lo-fi Chillhop / Cozy Cafe Jazz Piano & Brush Drums"},
+        {"value": "cinematic_orchestra", "label": "시네마틱 오케스트라 / 영화·게임 에픽 스코어", "prompt": "Epic Cinematic Orchestra / Hybrid Trailer Percussion & Soaring Brass"},
+        {"value": "trot_retro", "label": "뉴트로 트로트 / 세미트로트 / 복고 디스코", "prompt": "Upbeat Newtro Disco-Trot / Brass Hit & Catchy Korean Retro Groove"}
       ]
     },
     {
@@ -33,10 +38,20 @@
       "type": "select",
       "default": "female_trendy",
       "options": [
-        {"value": "female_trendy", "label": "여성 솔로 보컬 (맑고 세련된 음색)", "prompt": "airy, expressive modern female lead vocal with crisp articulation"},
-        {"value": "male_emotional", "label": "남성 솔로 보컬 (따뜻하고 호소력 있는 음색)", "prompt": "warm, soulful male lead vocal with dynamic chest-to-falsetto range"},
-        {"value": "duet_bright", "label": "남녀 듀엣 / 그룹 하모니", "prompt": "interlocking male and female duet vocals with layered chorus harmonies"},
-        {"value": "instrumental", "label": "보컬 없는 연주곡 (Instrumental / BGM)", "prompt": "pure instrumental track, no vocals, expressive lead melody instrument"}
+        {"value": "female_trendy", "label": "여성 솔로 — 맑고 세련된 트렌디 팝/K-Pop 음색", "prompt": "airy, expressive modern female lead vocal with crisp articulation"},
+        {"value": "female_husky_soul", "label": "여성 솔로 — 허스키·몽환적 소울/R&B 음색", "prompt": "smoky, soulful husky female vocal with velvety neo-soul phrasing and rich vibrato"},
+        {"value": "female_power_diva", "label": "여성 솔로 — 폭발적 고음·파워 디바 보컬 (OST/록)", "prompt": "powerful soaring female diva belting vocal with wide dynamic range and emotional climax"},
+        {"value": "male_emotional", "label": "남성 솔로 — 따뜻하고 호소력 있는 발라드/인디 음색", "prompt": "warm, soulful male lead vocal with dynamic chest-to-falsetto range"},
+        {"value": "male_groovy_rnb", "label": "남성 솔로 — 그루비 미성·트렌디 R&B/시티팝 음색", "prompt": "smooth groovy sweet male tenor vocal with effortless R&B runs and falsetto"},
+        {"value": "male_rap_melodic", "label": "남성 랩 & 싱잉랩 — 타격감 있는 로우톤 랩 + 멜로딕 훅", "prompt": "tight rhythmic low-tone male rap verses transitioning into a catchy autotuned melodic singing hook"},
+        {"value": "female_rap_fierce", "label": "여성 랩 & 힙합 — 카리스마 하이톤 플로우 & 챈트", "prompt": "confident sharp female rap vocal with crisp rhythmic bounce and attitude-filled ad-libs"},
+        {"value": "kpop_girlgroup", "label": "걸그룹 다인원 파트 교차 (청아한 보컬 + 랩 + 후렴 하모니)", "prompt": "multi-member K-pop girl group trading bright vocal lines, punchy rap break, and stacked unison chorus harmonies"},
+        {"value": "kpop_boygroup", "label": "보이그룹 다인원 파트 교차 (파워 보컬 + 로우/하이 랩 + 떼창)", "prompt": "dynamic K-pop boy group trading explosive lead vocals, deep/high rap duo verses, and anthemic gang-vocal chorus"},
+        {"value": "duet_bright", "label": "남녀 듀엣 — 설레는 대화형 파트 교차 & 화음", "prompt": "interlocking male and female duet vocals trading call-and-response lines with layered chorus harmonies"},
+        {"value": "band_frontman", "label": "록/인디 밴드 보컬 — 생생한 라이브 호흡 & 거친 에너지", "prompt": "raw, passionate live band frontman vocal with gritty edge and stadium sing-along energy"},
+        {"value": "whisper_dreamy", "label": "위스퍼·드림팝 보컬 — 귓가에 속삭이는 새벽 감성", "prompt": "intimate close-mic breathy whisper vocal with dreamy reverb tail and delicate ASMR nuance"},
+        {"value": "choir_anthem", "label": "웅장한 합창·가스펠·떼창 앤섬 (Choir & Gang Vocals)", "prompt": "majestic multi-layered gospel/cinematic choir with powerful anthemic crowd chants"},
+        {"value": "instrumental", "label": "보컬 없는 순수 연주곡 (Instrumental / BGM)", "prompt": "pure instrumental track, no vocals, expressive lead melody instrument"}
       ]
     },
     {
@@ -46,8 +61,37 @@
       "default": "upbeat_fast",
       "options": [
         {"value": "upbeat_fast", "label": "빠르고 신나는 업비트 (118~130 BPM · 도파민/드라이브)", "prompt": "122 BPM, energetic driving groove, punchy drums, uplifting drop"},
+        {"value": "hyper_sprint", "label": "초고속 질주·하이퍼 에너지 (138~165 BPM · 록/드럼앤베이스)", "prompt": "150 BPM, high-octane double-time rhythm, adrenaline-pumping momentum"},
         {"value": "bouncy_mid", "label": "리드미컬 미디엄 템포 (98~112 BPM · 그루브/일상)", "prompt": "105 BPM, bouncy mid-tempo pocket groove, catchy head-nodding rhythm"},
-        {"value": "chill_warm", "label": "차분하고 포근한 슬로우~미디엄 (72~90 BPM · 휴식/감성)", "prompt": "82 BPM, relaxed laid-back tempo, warm analog dynamics, intimate space"}
+        {"value": "chill_warm", "label": "차분하고 포근한 슬로우~미디엄 (72~90 BPM · 휴식/감성)", "prompt": "82 BPM, relaxed laid-back tempo, warm analog dynamics, intimate space"},
+        {"value": "dramatic_build", "label": "고요한 도입 → 폭발적 클라이맥스 (68→128 BPM 다이내믹)", "prompt": "starts sparse and intimate, gradually building tension into a massive emotional final chorus"}
+      ]
+    },
+    {
+      "id": "song_structure",
+      "label": "곡 길이 · 전개 구성",
+      "type": "select",
+      "default": "full_standard",
+      "options": [
+        {"value": "full_standard", "label": "정식 음원 풀버전 (Intro-Verse-PreChorus-Chorus-Bridge-Outro)", "prompt": "정식 스트리밍 음원 규격의 기승전결 풀 구성(2절 + 브릿지 고조 + 파이널 코러스 포함)"},
+        {"value": "hook_first_short", "label": "숏폼·챌린지 특화 (0초 즉시 Chorus 훅 진입 · 45~60초 압축)", "prompt": "전주 없이 0초부터 가장 중독성 강한 Chorus 훅으로 시작해 쇼츠·릴스·틱톡 BGM에 즉시 쓸 수 있는 압축 구성"},
+        {"value": "jingle_15_30", "label": "브랜드 시그니처 징글·로고송 (15~30초 초단기 각인)", "prompt": "브랜드명과 핵심 메시지가 한 번만 들어도 귀에 박히는 15~30초 광고 징글 & 엔딩 사운드 로고 구성"},
+        {"value": "build_drop_edm", "label": "점층 빌드업 → 폭발적 비트 드롭 & 댄스 브레이크 중심", "prompt": "긴장감 있는 Riser 빌드업 직후 폭발하는 인스트루멘탈 Drop/Dance Break가 주인공인 구성"},
+        {"value": "mv_cinematic_arc", "label": "뮤직비디오 연출 최적화 (시각 전환 포인트·간주 브레이크 명시)", "prompt": "뮤직비디오 영상 컷 전환과 드라마틱한 장면 연출이 쉽도록 인트로 무드·간주(Interlude)·브릿지 정적 후 폭발 구간을 뚜렷이 설계한 MV 연계형 구성"}
+      ]
+    },
+    {
+      "id": "instrument_focus",
+      "label": "주력 악기 · 사운드 프로덕션 질감",
+      "type": "select",
+      "default": "auto_balanced",
+      "options": [
+        {"value": "auto_balanced", "label": "장르 최적 악기 밸런스 자동 프로듀싱 (추천)", "prompt": "선택한 장르와 보컬 음색이 가장 돋보이는 현대적 상업 음원 믹싱·악기 편성 자동 적용"},
+        {"value": "synth_808_bass", "label": "세련된 아날로그 신스 & 묵직한 808 베이스·크리스프 드럼", "prompt": "lush analog synthesizers, punchy sidechained 808 sub-bass, crisp modern electronic drums"},
+        {"value": "acoustic_guitar_piano", "label": "따뜻한 어쿠스틱 기타 & 그랜드 피아노 언플러그드", "prompt": "close-mic acoustic guitar strumming, warm felt grand piano, organic percussion"},
+        {"value": "live_band_brass", "label": "풀 밴드 일렉기타 · 슬랩 베이스 · 화려한 브라스(관악)", "prompt": "crunchy electric guitar riffs, funky slap bass, tight live drum kit, vibrant horn/brass section"},
+        {"value": "orchestra_strings", "label": "웅장한 현악 오케스트라(Strings) & 시네마틱 퍼커션", "prompt": "sweeping symphonic string ensemble, emotional cello solo, deep cinematic timpani"},
+        {"value": "vintage_vinyl_tape", "label": "빈티지 테이프 새추레이션 · 로즈(Rhodes) 건반 · 바이닐 질감", "prompt": "warm Rhodes electric piano, subtle vinyl crackle, analog tape saturation, upright bass"}
       ]
     },
     {
@@ -59,6 +103,7 @@
         {"value": "ko_en_mix", "label": "한국어 메인 + 영어 훅 포인트 (K-Pop 스타일)", "prompt": "자연스러운 한국어 가사에 후렴 핵심 훅 1~2줄만 입에 붙는 영어 구절을 섞은 스타일"},
         {"value": "ko_only", "label": "순수 한국어 가사 (발음·서정성 중심)", "prompt": "받침 발음이 뭉개지지 않도록 음절 호흡을 다듬은 100% 한국어 가사"},
         {"value": "en_only", "label": "100% 영어 가사 (글로벌 팝 스타일)", "prompt": "세련된 라이밍(Rhyme)과 음절 리듬을 살린 100% 영어 가사"},
+        {"value": "ja_anime", "label": "일본어(J-Pop/애니송 감성) + 한국어 번역 병기", "prompt": "청량한 J-Pop/애니송 음절 리듬의 일본어 가사(Suno 보컬용)와 의미 확인용 한국어 번역을 함께 제공"},
         {"value": "instrumental", "label": "가사 없음 (구조·악기 전환 태그만 작성)", "prompt": "가사 없이 [Intro], [Main Theme], [Solo], [Bridge], [Outro] 연주 전개 태그만 구성"}
       ]
     },
@@ -75,7 +120,7 @@
     "id": "oneshot",
     "title": "⚡ 음악 원샷 프롬프트 (곡 기획 + 메타태그 가사 + Suno/Udio 사운드 태그 3버전)",
     "file": "oneshot.md",
-    "description": "Suno/Udio에 바로 복사해 붙여넣기만 하면 완성도 높은 곡이 나오도록 구조 메타태그 가사, 영문 Style 프롬프트(메인·어쿠스틱/숏폼 버전), 앨범 커버 프롬프트까지 한 번에 생성합니다.",
+    "description": "Suno/Udio에 바로 복사해 붙여넣기만 하면 완성도 높은 곡이 나오도록 구조 메타태그 가사, 영문 Style 프롬프트(메인·어쿠스틱/숏폼 버전), 앨범 커버 & 뮤직비디오 연동 브리프까지 한 번에 생성합니다.",
     "inputs": []
   },
   "master": {

@@ -4,6 +4,11 @@ Turn the Visual DNA and Beat-Sync Timeline below into numbered shot prompts (`##
 [Visual DNA & Beat-Sync Timeline]
 [여기에 '2단계 DNA 블록 + 3단계 비트 싱크 콘티' 내용을 붙여넣으세요]
 
+[Directing Constraints]
+- Music & Vocal Sync Mode: 후렴과 킬링 파트마다 아티스트의 생생한 가창(Lip-sync) 감정 표현과 퍼포먼스 클로즈업 컷을 전면에 배치해 음악적 몰입감 극대화
+- Camera Pacing: Verse에서는 유려한 슬로우 무빙으로 감정을 쌓고, Chorus 드롭부터는 비트에 맞춘 빠른 샷 사이즈 대비(Wide↔Extreme CU)로 폭발력 부여
+- Color & Lighting Mood: 곡의 가사와 장르 무드에 최적화된 도입→후렴→아웃트로 3단계 색온도 및 조명 팔레트 자동 설계
+
 [AI 영상 생성 공통 규칙 (Veo / Kling / Runway / Sora 최적화)]
 1. 캐릭터·아티스트 일관성 (Character / Subject DNA 고정):
    - 주요 인물이나 오브젝트마다 **영문 DNA 블록**(이름, 정확한 나이, 성별, 헤어스타일·색상, 눈·피부톤, 체형, 고정 의상 소재·색상, 고유 표식 1개)을 먼저 확정합니다.

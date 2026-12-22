@@ -5,8 +5,8 @@
 {{input:product_spec}}
 
 [기술 및 배포 조건]
-- 서비스 형태: {{platform}}
-- 기술 스택: {{tech_stack}}
+- 서비스 형태: {{platform}} / 구현 밀도: {{mvp_scope}}
+- 기술 스택: {{tech_stack}} / UI 디자인 시스템: {{ui_theme_style}}
 - 배포·캐싱·보안 전략: {{deploy_strategy}}
 - 확산·바이럴 장치: {{viral_hook}}
 

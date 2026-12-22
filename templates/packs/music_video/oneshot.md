@@ -2,8 +2,11 @@
 아래 곡 정보와 연출 조건을 바탕으로, 음악의 비트와 감정선이 시각적으로 폭발하는 **뮤직비디오 비주얼 바이블 + 구간별 콘티 + {{video_tool}} 전용 컷 프롬프트**를 원샷으로 완성해 주세요.
 
 [뮤직비디오 제작 조건]
+- 음악 소스·보컬 싱크 방식: {{music_source_mode}}
 - 비주얼·촬영 스타일: {{visual_style}}
 - 연출 구조: {{mv_structure}}
+- 컷 전환 호흡·카메라 역동성: {{camera_pacing}}
+- 메인 색감·시간대 라이팅: {{color_lighting}}
 - 화면비: {{aspect}}
 - 타깃 AI 영상 도구: {{video_tool}}
 - 곡 정보 / BPM / 가사: {{song_info}}

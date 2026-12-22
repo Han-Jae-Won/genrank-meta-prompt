@@ -2,6 +2,7 @@
 
 [조건]
 - 목적: {{purpose}} / 톤: {{tone}}
+- 언어 표기: {{language_mix}} / 설득 심리 방아쇠: {{persuasion_trigger}}
 - 브랜드·서비스 정보: {{brand_context}}
 
 [출력 항목]

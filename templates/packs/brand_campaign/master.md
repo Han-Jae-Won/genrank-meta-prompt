@@ -2,7 +2,8 @@
 아래 조건을 바탕으로 **1~4단계를 한 번에 한 단계씩만** 진행하고, 매 단계 끝마다 제 선택을 받아 다음 단계에 반영해 주세요.
 
 [통합 캠페인 조건]
-- 분야: {{category}} / 무드: {{mood}} / 타깃: {{target_audience}}
+- 분야: {{category}} / 단계·목적: {{brand_stage}}
+- 무드: {{mood}} / 타깃: {{target_audience}} / 전환 목표: {{cta_goal}}
 - 음악 도구: {{music_tool}} / 영상 도구: {{video_tool}}
 - 아이템 설명: {{topic}}
 

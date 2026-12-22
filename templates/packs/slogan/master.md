@@ -3,6 +3,7 @@
 
 [슬로건 조건]
 - 목적: {{purpose}} / 톤: {{tone}} / 길이: {{length_rule}}
+- 언어 표기: {{language_mix}} / 설득 심리: {{persuasion_trigger}}
 - 프레임워크: {{framework}}
 - 브랜드 맥락: {{brand_context}}
 

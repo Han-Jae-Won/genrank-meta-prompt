@@ -4,6 +4,11 @@ Turn the Visual DNA and Beat-Sync Timeline below into numbered shot prompts (`##
 [Visual DNA & Beat-Sync Timeline]
 {{input:mv_timeline_and_dna}}
 
+[Directing Constraints]
+- Music & Vocal Sync Mode: {{music_source_mode}}
+- Camera Pacing: {{camera_pacing}}
+- Color & Lighting Mood: {{color_lighting}}
+
 {{include:shared/video_tool_rules.md}}
 
 [Shot Format — strictly follow for every shot]

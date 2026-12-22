@@ -4,6 +4,7 @@
 [음악 조건]
 - 타깃 도구: {{music_tool}} / 장르: {{genre}}
 - 보컬: {{vocal_type}} / 템포·에너지: {{tempo_energy}}
+- 곡 전개 구성: {{song_structure}} / 주력 악기·질감: {{instrument_focus}}
 - 가사 언어: {{lyric_lang}} / 주제: {{theme}}
 
 {{include:shared/music_tool_rules.md}}

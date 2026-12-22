@@ -4,7 +4,7 @@
 [여기에 '1단계에서 고른 곡 컨셉 & 훅' 내용을 붙여넣으세요]
 
 [가사 조건]
-- 언어: 자연스러운 한국어 가사에 후렴 핵심 훅 1~2줄만 입에 붙는 영어 구절을 섞은 스타일 / 보컬: airy, expressive modern female lead vocal with crisp articulation / 템포: 122 BPM, energetic driving groove, punchy drums, uplifting drop
+- 언어: 자연스러운 한국어 가사에 후렴 핵심 훅 1~2줄만 입에 붙는 영어 구절을 섞은 스타일 / 보컬: airy, expressive modern female lead vocal with crisp articulation / 템포: 122 BPM, energetic driving groove, punchy drums, uplifting drop / 전개 구성: 정식 스트리밍 음원 규격의 기승전결 풀 구성(2절 + 브릿지 고조 + 파이널 코러스 포함)
 
 [AI 음악·사운드 생성 공통 규칙 (Suno / Udio 최적화)]
 1. 곡 구조 메타태그(Structure Meta-Tags) 필수 적용:

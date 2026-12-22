@@ -2,9 +2,11 @@ import type {
   Manifest,
   MultiPackSuiteBundle,
   PackPreset,
+  SplitBlock,
   UnifiedSessionData,
 } from "./manifest-types.ts";
 import { createDefaultUnifiedSession, defaultValues } from "./renderer.ts";
+import { extractBlockNotes, extractTrackParts, splitBlocks } from "./task-splitter.ts";
 
 /**
  * 한·영 혼합 마크다운 프롬프트 예상 토큰 수 계산
@@ -155,6 +157,8 @@ const PACK_VARIABLE_PLACEHOLDERS: Record<string, string> = {
     "예: 건강검진 결과표 사진 한 장으로 나에게 꼭 필요한 영양제 딱 2알만 골라주는 맞춤 구독 서비스",
   "naming:concept_desc":
     "예: 동네 이웃끼리 1시간 단위로 공구·캠핑장비·육아용품을 빌려 쓰는 초근접 생활 대여 앱",
+  "naming:avoid_elements":
+    "예: '빛/온(On)' 느낌 포함 희망, '-토피아 / -랩 / 스마트-' 같은 흔한 접미사는 제외",
   "app_web:target_persona":
     "예: 배달앱 광고비 효율이 떨어져 고민 중인 창업 2년 차 동네 디저트 카페 사장님이 월요일 오전에 여는 상황",
   "app_web:idea":
@@ -334,5 +338,420 @@ export function createInitialWorkspaceStore(
       },
     ],
     customPresets: {},
+  };
+}
+
+export interface MusicToMvBridgeResult {
+  mvValues: Record<string, string>;
+  hasTrackOrLyrics: boolean;
+  summary: string;
+}
+
+function findOptionLabel(
+  manifest: Manifest,
+  varId: string,
+  val: string | undefined
+): string {
+  const spec = manifest.variables.find((v) => v.id === varId);
+  const opt = spec?.options?.find((o) => o.value === val);
+  return opt ? opt.label : (val ?? "");
+}
+
+/**
+ * 🎵 음악 카테고리(설정값 + 완성 가사 / TRACK 블록) → 🎬 뮤직비디오 카테고리 원클릭 변환 브릿지
+ * - 장르·보컬 구성·곡 길이에 맞춰 MV의 음악 연동 모드(립싱크 vs 연주곡), 비주얼 스타일, 연출 구조, 카메라 호흡, 화면비를 지능적으로 매핑합니다.
+ */
+export function buildMusicToMvBridge(
+  suite: MultiPackSuiteBundle,
+  session: UnifiedSessionData,
+  specificTrack?: SplitBlock
+): MusicToMvBridgeResult {
+  const musicManifest = suite.packs.music.manifest;
+  const mvManifest = suite.packs.music_video.manifest;
+
+  const musicState = session.pack_states.music;
+  const mvCurrentValues = {
+    ...defaultValues(mvManifest),
+    ...(session.pack_states.music_video?.values ?? {}),
+  };
+
+  const mVals = musicState?.values ?? defaultValues(musicManifest);
+  const genre = mVals.genre || "kpop_dance";
+  const vocal = mVals.vocal_type || "female_trendy";
+  const tempo = mVals.tempo_energy || "upbeat_fast";
+  const structure = mVals.song_structure || "full_standard";
+  const instrument = mVals.instrument_focus || "auto_balanced";
+  const lyricLang = mVals.lyric_lang || "ko_en_mix";
+  const theme = (mVals.theme ?? "").trim();
+
+  // 완성된 TRACK 블록 또는 2단계 완성 가사 탐색
+  const musicTracks = splitBlocks(musicState?.blocks_output ?? "").filter(
+    (b) => b.kind === "TRACK"
+  );
+  const campaignTracks = splitBlocks(
+    session.pack_states.brand_campaign?.blocks_output ?? ""
+  ).filter((b) => b.kind === "TRACK");
+
+  const chosenTrack =
+    specificTrack ?? musicTracks[0] ?? campaignTracks[0] ?? undefined;
+  const stepLyrics = (
+    musicState?.inputs?.final_lyrics ||
+    musicState?.inputs?.song_package ||
+    ""
+  ).trim();
+
+  const isInstrumental =
+    vocal === "instrumental" || lyricLang === "instrumental";
+  const hasTrackOrLyrics = Boolean(chosenTrack || stepLyrics);
+
+  // 1) 연동 음악 소스 · 립싱크 방식 자동 매핑
+  let musicSourceMode = "vocal_lipsync_focus";
+  if (isInstrumental) {
+    musicSourceMode = "instrumental_visual_film";
+  } else if (hasTrackOrLyrics) {
+    musicSourceMode = "from_suno_udio_song";
+  }
+
+  // 2) 장르별 최적 비주얼 스타일 자동 매핑
+  const genreToVisual: Record<string, string> = {
+    kpop_dance: "neon_cinematic",
+    citypop_rnb: "neon_cinematic",
+    indie_pop: "dreamy_analog",
+    rock_band: lyricLang === "ja_anime" ? "anime_painterly" : "dreamy_analog",
+    hiphop_trap: "fashion_editorial",
+    edm_house: "cyberpunk_scifi",
+    ballad_ost: "k_drama_melodrama",
+    acoustic_folk: "dreamy_analog",
+    lofi_jazz: "anime_painterly",
+    cinematic_orchestra: "dark_fantasy_gothic",
+    trot_retro: "y2k_camcorder",
+  };
+  const visualStyle = genreToVisual[genre] ?? mvCurrentValues.visual_style;
+
+  // 3) 보컬 구성·곡 길이에 따른 연출 구조 자동 매핑
+  let mvStructure = "narrative_perf";
+  if (vocal === "kpop_girlgroup" || vocal === "kpop_boygroup") {
+    mvStructure = "performance_choreo";
+  } else if (isInstrumental || genre === "lofi_jazz") {
+    mvStructure = "seamless_loop_canvas";
+  } else if (
+    structure === "hook_first_short" ||
+    structure === "jingle_15_30"
+  ) {
+    mvStructure = "hook_highlight";
+  } else if (genre === "ballad_ost") {
+    mvStructure = "dramatized_story";
+  } else if (genre === "rock_band") {
+    mvStructure = "roadmovie_travel";
+  }
+
+  // 4) 템포에 따른 카메라 호흡 & 화면비 매핑
+  let cameraPacing = "beat_dynamic";
+  if (tempo === "upbeat_fast" || tempo === "hyper_sprint") {
+    cameraPacing = "fast_rhythmic";
+  } else if (tempo === "chill_warm") {
+    cameraPacing = "slow_lingering";
+  }
+
+  const aspect =
+    structure === "hook_first_short" || structure === "jingle_15_30"
+      ? "9:16"
+      : mvCurrentValues.aspect || "16:9";
+
+  // 5) 곡 정보 + 사운드 스타일 + 완성 가사를 song_info로 조립
+  const lines: string[] = ["[🎵 음악 탭 연동 곡 프로파일]"];
+  lines.push(
+    `- 장르: ${findOptionLabel(musicManifest, "genre", genre)} / 보컬: ${findOptionLabel(musicManifest, "vocal_type", vocal)}`
+  );
+  lines.push(
+    `- 템포·에너지: ${findOptionLabel(musicManifest, "tempo_energy", tempo)} / 구성: ${findOptionLabel(musicManifest, "song_structure", structure)}`
+  );
+  if (instrument !== "auto_balanced") {
+    lines.push(
+      `- 주력 악기·사운드: ${findOptionLabel(musicManifest, "instrument_focus", instrument)}`
+    );
+  }
+  if (theme) {
+    lines.push(`- 곡 주제·스토리: ${theme}`);
+  }
+
+  if (chosenTrack) {
+    const parts = extractTrackParts(chosenTrack);
+    const notes = extractBlockNotes(chosenTrack);
+    lines.push("");
+    lines.push(`[완성 트랙 정보 — ${chosenTrack.title}]`);
+    if (parts.style) {
+      lines.push(`- Sound / Style Tags: ${parts.style}`);
+    }
+    if (parts.lyrics) {
+      lines.push("- 확정 가사 (구간별 비트·립싱크 기준):");
+      lines.push(parts.lyrics);
+    } else {
+      lines.push(notes.cleanBody);
+    }
+  } else if (stepLyrics) {
+    lines.push("");
+    lines.push("[확정 가사 (구간별 비트·립싱크 기준)]");
+    lines.push(stepLyrics);
+  }
+
+  const nextValues: Record<string, string> = {
+    ...mvCurrentValues,
+    music_source_mode: musicSourceMode,
+    visual_style: visualStyle,
+    mv_structure: mvStructure,
+    camera_pacing: cameraPacing,
+    aspect,
+    song_info: lines.join("\n"),
+  };
+
+  const summary = chosenTrack
+    ? `'${chosenTrack.title}' 가사·사운드와 음악 설정을 뮤직비디오에 연동했습니다!`
+    : hasTrackOrLyrics
+      ? "완성된 가사와 음악 설정을 뮤직비디오에 1:1 비트 싱크로 연동했습니다!"
+      : "음악 탭의 장르·보컬·템포·주제를 뮤직비디오 연출 조건에 자동 매칭했습니다!";
+
+  return {
+    mvValues: nextValues,
+    hasTrackOrLyrics,
+    summary,
+  };
+}
+
+export interface JourneyStageItem {
+  stepNum: number;
+  shortLabel: string;
+  status: "done" | "current" | "upcoming";
+}
+
+export interface BeginnerJourneyStatus {
+  totalStages: 3 | 4;
+  currentStage: 1 | 2 | 3 | 4;
+  isAllComplete: boolean;
+  progressPercent: number;
+  needsSplitterStage: boolean;
+  stages: JourneyStageItem[];
+  headline: string;
+  subGuide: string;
+  mobileBadge: string;
+}
+
+/**
+ * 생초보자 기준으로 현재 카테고리의 실제 작업 완주 단계(1단계~4단계 및 100% 완성)를 계산
+ */
+export function computeBeginnerJourney(params: {
+  packId: string;
+  hasTopicReady: boolean;
+  hasCopiedPrompt: boolean;
+  parsedBlockCount: number;
+  doneBlockCount: number;
+  currentBlockKind?: string;
+  trackStyleCopied?: boolean;
+  trackLyricsCopied?: boolean;
+  hasLyricsInCurrentTrack?: boolean;
+}): BeginnerJourneyStatus {
+  const {
+    packId,
+    hasTopicReady,
+    hasCopiedPrompt,
+    parsedBlockCount,
+    doneBlockCount,
+    currentBlockKind,
+    trackStyleCopied = false,
+    trackLyricsCopied = false,
+    hasLyricsInCurrentTrack = true,
+  } = params;
+
+  // 슬로건·네이밍은 1차 AI(ChatGPT/Claude) 답변만으로 바로 끝나므로 3단계 여정, 나머지는 2차 생성 도구까지 4단계 여정
+  const needsSplitterStage = packId !== "slogan" && packId !== "naming";
+  const totalStages: 3 | 4 = needsSplitterStage ? 4 : 3;
+
+  if (!needsSplitterStage) {
+    // 3단계 여정 (네이밍 · 슬로건)
+    let currentStage: 1 | 2 | 3 = 1;
+    let isAllComplete = false;
+    let progressPercent = 15;
+    let headline =
+      "1단계: 먼저 만들고 싶은 주제를 고르거나 왼쪽 칸에 한 줄만 적어 보세요!";
+    let subGuide =
+      "무엇을 적을지 막막하다면 아래 [추천 예시 바로 채우기] 버튼 하나만 누르면 자동으로 채워집니다.";
+    let mobileBadge = "1/3단계: 주제 고르기";
+
+    if (hasTopicReady && !hasCopiedPrompt) {
+      currentStage = 2;
+      progressPercent = 55;
+      headline =
+        "2단계: AI 주문서가 완성됐어요! 아래 버튼을 눌러 ChatGPT나 Claude에 붙여넣으세요!";
+      subGuide =
+        "버튼을 누르면 주문서가 자동 복사되고 AI 창이 열립니다. 열린 창에서 붙여넣기(Ctrl+V)만 누르면 됩니다.";
+      mobileBadge = "2/3단계: AI에 붙여넣기";
+    } else if (hasCopiedPrompt) {
+      currentStage = 3;
+      isAllComplete = true;
+      progressPercent = 100;
+      headline =
+        "3단계(완성!): 열린 ChatGPT/Claude 창에 붙여넣기(Ctrl+V) 해서 나온 이름·문구를 골라 쓰세요!";
+      subGuide =
+        "마음에 드는 이름이나 문구가 나왔다면, 아래 버튼으로 그 주제를 그대로 넘겨 노래나 홍보영상까지 이어서 만들 수 있습니다.";
+      mobileBadge = "3/3단계: 완성!";
+    }
+
+    const stages: JourneyStageItem[] = [
+      {
+        stepNum: 1,
+        shortLabel: "① 주제 고르기",
+        status: currentStage > 1 ? "done" : "current",
+      },
+      {
+        stepNum: 2,
+        shortLabel: "② 복사해 AI 넣기",
+        status:
+          currentStage > 2
+            ? "done"
+            : currentStage === 2
+              ? "current"
+              : "upcoming",
+      },
+      {
+        stepNum: 3,
+        shortLabel: "③ 결과 골라 쓰기",
+        status: isAllComplete
+          ? "done"
+          : currentStage === 3
+            ? "current"
+            : "upcoming",
+      },
+    ];
+
+    return {
+      totalStages,
+      currentStage,
+      isAllComplete,
+      progressPercent,
+      needsSplitterStage,
+      stages,
+      headline,
+      subGuide,
+      mobileBadge,
+    };
+  }
+
+  // 4단계 여정 (음악 · 숏폼 · 뮤직비디오 · 통합 올인원 · App/Web)
+  let currentStage: 1 | 2 | 3 | 4 = 1;
+  let isAllComplete = false;
+  let progressPercent = 12;
+  let headline =
+    "1단계: 무엇을 만들지 예시 버튼 하나를 누르거나, 왼쪽 칸에 주제를 한 줄 적어 보세요!";
+  let subGuide =
+    packId === "music_video"
+      ? "이미 [음악 탭]에서 만든 노래가 있다면 아래 [음악 탭 노래 불러오기] 버튼 하나로 가사와 설정이 자동 세팅됩니다!"
+      : "아이디어가 아직 없어도 괜찮아요! 추천 예시를 누르거나 [AI에게 주제 맡기고 넘어가기]를 누르세요.";
+  let mobileBadge = "1/4단계: 주제 고르기";
+
+  if (parsedBlockCount > 0) {
+    if (doneBlockCount >= parsedBlockCount) {
+      currentStage = 4;
+      isAllComplete = true;
+      progressPercent = 100;
+      headline =
+        packId === "music"
+          ? "🎉 노래 만들기 100% 완료! 이제 방금 만든 이 노래로 뮤직비디오도 이어서 만들어 볼까요?"
+          : `🎉 총 ${parsedBlockCount}개 조각 복사를 모두 마쳤어요! 생성된 결과물을 합치면 작품 완성입니다!`;
+      subGuide =
+        packId === "music"
+          ? "아래 [이 노래로 뮤직비디오 이어서 만들기]를 누르면 방금 뽑은 가사와 분위기가 뮤직비디오 탭으로 자동 전달됩니다."
+          : "편집용 한글 자막이 필요하다면 [.srt 자막 파일 다운로드]를 눌러 캡컷(CapCut)·프리미어에 바로 불러오세요.";
+      mobileBadge = "4/4단계: 100% 완성!";
+    } else {
+      currentStage = 4;
+      const ratio = doneBlockCount / Math.max(1, parsedBlockCount);
+      progressPercent = Math.min(95, Math.round(72 + ratio * 25));
+      mobileBadge = `4/4단계: 조각 복사 (${doneBlockCount}/${parsedBlockCount})`;
+
+      if (currentBlockKind === "TRACK") {
+        if (!trackStyleCopied) {
+          headline =
+            "4단계 (노래 뽑기 ①): 먼저 [① Style 태그 복사]를 눌러 Suno의 'Style of Music' 칸에 붙여넣으세요!";
+          subGuide =
+            "Suno(suno.com) 상단에서 [Custom] 스위치를 꼭 켜야 Style 칸과 Lyrics(가사) 칸이 나옵니다.";
+        } else if (hasLyricsInCurrentTrack && !trackLyricsCopied) {
+          headline =
+            "4단계 (노래 뽑기 ②): 잘하셨어요! 이제 [② 가사(Lyrics) 복사]를 눌러 Suno의 'Lyrics' 칸에 붙여넣고 Create를 누르세요!";
+          subGuide =
+            "가사까지 복사하면 노래 생성 준비 끝입니다! 노래를 뽑은 뒤 바로 뮤직비디오로 넘어갈 수도 있습니다.";
+        } else {
+          headline =
+            "4단계: Style과 가사를 모두 복사했어요! Suno에서 곡을 생성한 뒤 다음 트랙이나 뮤직비디오로 넘어가세요!";
+          subGuide =
+            "아래 [이 노래로 뮤직비디오 만들기]를 누르면 현재 가사 그대로 뮤직비디오 영상 컷을 짜 줍니다.";
+        }
+      } else {
+        headline = `4단계 (${doneBlockCount}/${parsedBlockCount}개 완료): 아래 [조각 복사하고 다음으로 →] 버튼을 눌러 생성 도구에 하나씩 붙여넣으세요!`;
+        subGuide =
+          "편집용 메모(EDIT/NOTE)는 알아서 빼고 꼭 필요한 프롬프트만 깔끔하게 복사됩니다.";
+      }
+    }
+  } else if (hasCopiedPrompt) {
+    currentStage = 3;
+    progressPercent = 55;
+    headline =
+      "3단계: 열린 ChatGPT/Claude 창에 붙여넣기(Ctrl+V) 하셨나요? AI가 답변을 다 쓰면 복사해서 가져오세요!";
+    subGuide =
+      "AI 답변 맨 아래 [복사] 아이콘을 누른 뒤, 아래 [복사해 온 AI 답변 여기에 바로 꽂기] 버튼만 누르면 자동으로 쪼개 줍니다!";
+    mobileBadge = "3/4단계: AI 답변 가져오기";
+  } else if (hasTopicReady) {
+    currentStage = 2;
+    progressPercent = 32;
+    headline =
+      "2단계: 완벽한 AI 주문서가 준비됐어요! 아래 버튼을 눌러 ChatGPT 또는 Claude를 열어 붙여넣으세요!";
+    subGuide =
+      "버튼 한 번만 누르면 주문서 복사와 AI 사이트 열기가 동시에 됩니다. 열린 창에서 Ctrl+V 후 엔터만 치세요!";
+    mobileBadge = "2/4단계: AI에 붙여넣기";
+  }
+
+  const stages: JourneyStageItem[] = [
+    {
+      stepNum: 1,
+      shortLabel: "① 주제 고르기",
+      status: currentStage > 1 ? "done" : "current",
+    },
+    {
+      stepNum: 2,
+      shortLabel: "② 복사해 AI 넣기",
+      status:
+        currentStage > 2 ? "done" : currentStage === 2 ? "current" : "upcoming",
+    },
+    {
+      stepNum: 3,
+      shortLabel: "③ AI 답변 가져오기",
+      status:
+        currentStage > 3 ? "done" : currentStage === 3 ? "current" : "upcoming",
+    },
+    {
+      stepNum: 4,
+      shortLabel:
+        packId === "music"
+          ? "④ 노래 뽑기 (Suno)"
+          : packId === "app_web"
+            ? "④ 코드 태스크 실행"
+            : "④ 영상 컷 뽑기",
+      status: isAllComplete
+        ? "done"
+        : currentStage === 4
+          ? "current"
+          : "upcoming",
+    },
+  ];
+
+  return {
+    totalStages,
+    currentStage,
+    isAllComplete,
+    progressPercent,
+    needsSplitterStage,
+    stages,
+    headline,
+    subGuide,
+    mobileBadge,
   };
 }

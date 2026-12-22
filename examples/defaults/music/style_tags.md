@@ -4,7 +4,7 @@
 [여기에 '2단계 완성 가사' 내용을 붙여넣으세요]
 
 [사운드 조건]
-- 장르: Modern K-Pop / Synth-pop / UK Garage & Nu-disco influence / 보컬: airy, expressive modern female lead vocal with crisp articulation / 템포: 122 BPM, energetic driving groove, punchy drums, uplifting drop
+- 장르: Modern K-Pop / Synth-pop / UK Garage & Nu-disco influence / 보컬: airy, expressive modern female lead vocal with crisp articulation / 템포: 122 BPM, energetic driving groove, punchy drums, uplifting drop / 주력 악기·질감: 선택한 장르와 보컬 음색이 가장 돋보이는 현대적 상업 음원 믹싱·악기 편성 자동 적용
 
 [AI 음악·사운드 생성 공통 규칙 (Suno / Udio 최적화)]
 1. 곡 구조 메타태그(Structure Meta-Tags) 필수 적용:

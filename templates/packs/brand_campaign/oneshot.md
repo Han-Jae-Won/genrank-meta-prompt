@@ -3,8 +3,10 @@
 
 [통합 캠페인 조건]
 - 프로젝트 분야: {{category}}
+- 캠페인 단계·목적: {{brand_stage}}
 - 통합 브랜드 무드: {{mood}}
 - 핵심 타깃층: {{target_audience}}
+- 최종 유도 행동(CTA): {{cta_goal}}
 - 테마 음악 도구: {{music_tool}}
 - 숏폼·MV 영상 도구: {{video_tool}}
 - 브랜드/아이템 설명: {{topic}}

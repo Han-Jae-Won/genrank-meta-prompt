@@ -8,6 +8,8 @@
 - 문제 영역·도메인: {{domain}}
 - 독창성 비틀기 공식: {{fusion_angle}}
 - GenRank 데이터 결합 축: {{data_combo}}
+- UI 디자인 무드·비주얼 시스템: {{ui_theme_style}}
+- 구현 범위·서비스 밀도: {{mvp_scope}}
 - 확산·바이럴 장치: {{viral_hook}}
 - 배포·캐싱·보안 전략: {{deploy_strategy}}
 - 타깃 사용자·상황 힌트: {{target_persona}}

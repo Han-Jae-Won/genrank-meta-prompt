@@ -6,7 +6,9 @@
 - 언어·조어 스타일: {{lang_style}}
 - 선호 음절 길이: {{syllable_len}}
 - 첫인상·어감: {{vibe}}
+- 검색·도메인·상표권 우선순위: {{domain_priority}}
 - 서비스/브랜드 핵심 설명: {{concept_desc}}
+- 포함/회피 키워드 요청: {{avoid_elements}}
 
 {{include:shared/copy_anti_cliche.md}}
 

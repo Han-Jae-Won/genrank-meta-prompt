@@ -5,6 +5,8 @@
 - 사용 목적: {{purpose}}
 - 보이스 & 톤: {{tone}}
 - 길이·호흡 규칙: {{length_rule}}
+- 언어 표기·한영 조합: {{language_mix}}
+- 핵심 설득 심리 방아쇠: {{persuasion_trigger}}
 - 발상 프레임워크: {{framework}}
 - 브랜드/제품 및 타깃 정보: {{brand_context}}
 

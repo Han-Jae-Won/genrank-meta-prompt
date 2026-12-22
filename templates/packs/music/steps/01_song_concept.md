@@ -2,7 +2,8 @@
 
 [조건]
 - 도구: {{music_tool}} / 장르: {{genre}} / 보컬: {{vocal_type}}
-- 템포: {{tempo_energy}} / 언어: {{lyric_lang}} / 주제: {{theme}}
+- 템포: {{tempo_energy}} / 구성: {{song_structure}} / 주력 악기: {{instrument_focus}}
+- 언어: {{lyric_lang}} / 주제: {{theme}}
 
 [각 컨셉 필수 항목]
 1. 곡 제목 (한글 + 영문)

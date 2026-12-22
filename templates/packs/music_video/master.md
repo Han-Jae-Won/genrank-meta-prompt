@@ -2,7 +2,9 @@
 아래 조건에 맞춰 **1~4단계를 한 단계씩만** 진행하고 매 단계 끝에 제 선택을 기다려 주세요.
 
 [뮤직비디오 조건]
+- 음악 소스·립싱크 연동: {{music_source_mode}}
 - 비주얼 스타일: {{visual_style}} / 구조: {{mv_structure}}
+- 카메라 호흡: {{camera_pacing}} / 색감·조명: {{color_lighting}}
 - 화면비: {{aspect}} / 타깃 AI 영상 도구: {{video_tool}}
 - 곡 정보·가사: {{song_info}}
 

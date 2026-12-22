@@ -4,7 +4,7 @@
 {{input:final_lyrics}}
 
 [사운드 조건]
-- 장르: {{genre}} / 보컬: {{vocal_type}} / 템포: {{tempo_energy}}
+- 장르: {{genre}} / 보컬: {{vocal_type}} / 템포: {{tempo_energy}} / 주력 악기·질감: {{instrument_focus}}
 
 {{include:shared/music_tool_rules.md}}
 

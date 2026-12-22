@@ -5,8 +5,8 @@
 [여기에 '2단계 결과 (사용자·데이터 명세서)' 내용을 붙여넣으세요]
 
 [기술 및 배포 조건]
-- 서비스 형태: 모바일(360px~)과 데스크톱 모두 완벽히 대응하는 반응형 웹 애플리케이션
-- 기술 스택: Next.js (App Router) + React + TypeScript + Tailwind CSS (서버 Route Handler/Server Component에서 GenRank API 호출 및 캐싱)
+- 서비스 형태: 모바일(360px~)과 데스크톱 모두 완벽히 대응하는 반응형 웹 애플리케이션 / 구현 밀도: 심사위원이 배포 URL을 열자마자 막힘없이 끝까지 체험하고 공유할 수 있는 무결점 프로덕션 MVP 범위
+- 기술 스택: Next.js (App Router) + React + TypeScript + Tailwind CSS (서버 Route Handler/Server Component에서 GenRank API 호출 및 캐싱) / UI 디자인 시스템: 여백과 타이포그래피 위계가 명확하고 첫눈에 핵심 숫자가 읽히는 토스/Linear 스타일 모던 클린 UI
 - 배포·캐싱·보안 전략: Vercel 배포 기준, 서버 전용 Route Handler에서 GENRANK_API_KEY를 읽고(클라이언트·저장소 노출 0%), TTL 캐시 및 Rate-Limit 가드로 호출 한도를 방어하며, API 지연/오류/빈 결과 시에도 검증된 주간 스냅샷 폴백과 상태 배너로 화면이 절대 깨지지 않게 구현
 - 확산·바이럴 장치: 사용자별 분석/시뮬레이션 결과를 한 장의 시각 카드 및 쿼리 파라미터 딥링크 URL로 즉시 공유할 수 있게 만들고(카드 하단에 측정 주 + GenRank.com 출처 각인), 지인이 링크를 열면 바로 자기 조건으로도 해 보게 유도
 

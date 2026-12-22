@@ -404,6 +404,9 @@ export interface BeginnerWizardProps {
   onSelectBlockIdx: (idx: number) => void;
   onCopyCurrentBlock: (advance: boolean) => Promise<void>;
   onCopyTrackPart: (part: "style" | "lyrics") => Promise<void>;
+  trackStyleCopied?: boolean;
+  trackLyricsCopied?: boolean;
+  onBridgeMusicToMv: (specificTrack?: SplitBlock) => void;
   onDownloadFile: (content: string, filename: string, mime?: string) => void;
   onExitWizard: () => void;
   showToast: (msg: string) => void;
@@ -437,6 +440,9 @@ export default function BeginnerWizard({
   onSelectBlockIdx,
   onCopyCurrentBlock,
   onCopyTrackPart,
+  trackStyleCopied = false,
+  trackLyricsCopied = false,
+  onBridgeMusicToMv,
   onDownloadFile,
   onExitWizard,
   showToast,
@@ -539,6 +545,71 @@ export default function BeginnerWizard({
               <LayoutGrid className="h-3.5 w-3.5" />
               <span>스튜디오 전체 화면</span>
             </button>
+          </div>
+        </div>
+
+        {/* 마법사 실시간 진행률 게이지 바 & 지금 할 일 한 줄 내비게이션 */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-xs font-bold">
+            <span className={isLight ? "text-emerald-700" : "text-emerald-300"}>
+              {wizardStep === 1 && "👉 지금 할 일: 아래에서 만들고 싶은 카드 1개를 눌러 주세요!"}
+              {wizardStep === 2 && "👉 지금 할 일: 추천 예시를 누르거나 내 주제를 한 줄 적고 [다음]을 누르세요!"}
+              {wizardStep === 3 &&
+                (promptCopiedOnce
+                  ? "✅ 복사 완료! 열린 AI 창에 붙여넣고(Ctrl+V) 답변이 나오면 [다음 4단계]를 누르세요!"
+                  : "👉 지금 할 일: 아래 초록색 [복사 + AI 열기] 버튼을 눌러 붙여넣으세요!")}
+              {wizardStep === 4 &&
+                (parsedBlocks.length === 0
+                  ? "👉 지금 할 일: AI가 만들어 준 답변 전체를 복사해서 아래에 붙여넣으세요!"
+                  : doneSet.size >= parsedBlocks.length
+                    ? "🎊 100% 모든 조각 복사를 완료했어요!"
+                    : `👉 지금 할 일: 조각을 하나씩 복사해 넣으세요 (완료 ${doneSet.size}/${parsedBlocks.length})`)}
+            </span>
+            <span
+              className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+                isLight
+                  ? "bg-indigo-100 text-indigo-800"
+                  : "bg-indigo-500/20 text-indigo-200"
+              }`}
+            >
+              진행률{" "}
+              {wizardStep === 1
+                ? "20%"
+                : wizardStep === 2
+                  ? "45%"
+                  : wizardStep === 3
+                    ? promptCopiedOnce
+                      ? "70%"
+                      : "60%"
+                    : parsedBlocks.length > 0 &&
+                        doneSet.size >= parsedBlocks.length
+                      ? "100%"
+                      : "85%"}
+            </span>
+          </div>
+          <div
+            className={`w-full h-2.5 rounded-full overflow-hidden ${
+              isLight ? "bg-slate-200" : "bg-slate-800"
+            }`}
+          >
+            <div
+              className="h-full bg-gradient-to-r from-indigo-500 via-emerald-400 to-amber-400 transition-all duration-500"
+              style={{
+                width:
+                  wizardStep === 1
+                    ? "20%"
+                    : wizardStep === 2
+                      ? "45%"
+                      : wizardStep === 3
+                        ? promptCopiedOnce
+                          ? "70%"
+                          : "60%"
+                        : parsedBlocks.length > 0 &&
+                            doneSet.size >= parsedBlocks.length
+                          ? "100%"
+                          : "85%",
+              }}
+            />
           </div>
         </div>
 
@@ -1003,14 +1074,32 @@ export default function BeginnerWizard({
               >
                 AI가 만들어 준 답변 전체를 복사해서 <strong>마지막 4단계(쪼개기)</strong>에 넣으면, 노래(Suno)나 영상(Veo·Kling) 도구에 바로 넣을 수 있게 한 조각씩 예쁘게 나눠 드립니다!
               </p>
-              <button
-                type="button"
-                onClick={() => setWizardStep(4)}
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs sm:text-sm font-black text-white shadow-md hover:bg-indigo-500 transition"
-              >
-                <span>다음 4단계: AI 답변 넣어 노래·영상 뽑기</span>
-                <ArrowRight className="h-4 w-4" />
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setWizardStep(4)}
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs sm:text-sm font-black text-white shadow-md hover:bg-indigo-500 transition"
+                >
+                  <span>다음 4단계: AI 답변 넣어 노래·영상 뽑기</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+                {activePackId === "music" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onBridgeMusicToMv();
+                      setWizardStep(3);
+                    }}
+                    className={`inline-flex min-h-[46px] items-center gap-2 rounded-xl border-2 px-4 py-2.5 text-xs sm:text-sm font-black transition ${
+                      isLight
+                        ? "border-fuchsia-400 bg-fuchsia-50 text-fuchsia-900 hover:bg-fuchsia-100"
+                        : "border-fuchsia-400/50 bg-fuchsia-500/15 text-fuchsia-100 hover:bg-fuchsia-500/25"
+                    }`}
+                  >
+                    <span>🎬 이 음악 설정으로 뮤직비디오도 바로 만들기 →</span>
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             <div
@@ -1226,22 +1315,52 @@ export default function BeginnerWizard({
                           <button
                             type="button"
                             onClick={() => onCopyTrackPart("style")}
-                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs sm:text-sm font-black text-white hover:bg-indigo-500"
+                            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-4 py-2 text-xs sm:text-sm font-black transition ${
+                              trackStyleCopied
+                                ? "border-2 border-emerald-400 bg-emerald-500/20 text-emerald-300"
+                                : "bg-indigo-600 text-white hover:bg-indigo-500"
+                            }`}
                           >
-                            <Music className="h-4 w-4" />
-                            <span>① Style 태그만 복사</span>
+                            {trackStyleCopied ? (
+                              <Check className="h-4 w-4" />
+                            ) : (
+                              <Music className="h-4 w-4" />
+                            )}
+                            <span>
+                              ① Style 태그만 복사{trackStyleCopied ? " (완료!)" : ""}
+                            </span>
                           </button>
                         )}
                         {currentTrackParts.lyrics && (
                           <button
                             type="button"
                             onClick={() => onCopyTrackPart("lyrics")}
-                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-fuchsia-600 px-4 py-2 text-xs sm:text-sm font-black text-white hover:bg-fuchsia-500"
+                            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-4 py-2 text-xs sm:text-sm font-black transition ${
+                              trackLyricsCopied
+                                ? "border-2 border-emerald-400 bg-emerald-500/20 text-emerald-300"
+                                : "bg-fuchsia-600 text-white hover:bg-fuchsia-500"
+                            }`}
                           >
-                            <Mic className="h-4 w-4" />
-                            <span>② 가사(Lyrics)만 복사</span>
+                            {trackLyricsCopied ? (
+                              <Check className="h-4 w-4" />
+                            ) : (
+                              <Mic className="h-4 w-4" />
+                            )}
+                            <span>
+                              ② 가사(Lyrics)만 복사{trackLyricsCopied ? " (완료!)" : ""}
+                            </span>
                           </button>
                         )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onBridgeMusicToMv(currentBlock);
+                            setWizardStep(3);
+                          }}
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs sm:text-sm font-black text-slate-950 hover:bg-emerald-400"
+                        >
+                          <span>🎬 ③ 이 노래(가사+사운드)로 뮤직비디오 만들기 →</span>
+                        </button>
                       </div>
                     </div>
                   ) : null}
