@@ -11,7 +11,22 @@ import {
   renderPrompt,
   serializeUnifiedSession,
 } from "../src/lib/renderer.ts";
-import { blockCleanPrompt, splitBlocks } from "../src/lib/task-splitter.ts";
+import {
+  applyShareTokenToSession,
+  collectUserHighlightTerms,
+  encodeShareState,
+  estimateTokenCount,
+  getActiveGeneratorLaunchers,
+  getVariablePlaceholder,
+  isPresetActive,
+} from "../src/lib/studio-enhancements.ts";
+import {
+  blockCleanPrompt,
+  extractBlockNotes,
+  extractEditCueSheet,
+  extractTrackParts,
+  splitBlocks,
+} from "../src/lib/task-splitter.ts";
 import { loadSuiteBundleFromDisk } from "../src/lib/templates-loader.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -95,18 +110,24 @@ test("모든 템플릿 파일의 {{input:...}} 및 {{변수}}가 각 팩의 mani
   }
 });
 
-test("통합 분할기(splitBlocks)가 SHOT, TRACK, OPTION, TASK를 모두 파싱하고 EDIT/NOTE 줄을 제외 복사한다", () => {
+test("통합 분할기(splitBlocks)가 SHOT, TRACK, OPTION, TASK를 파싱하고 Style/Lyrics 분리 및 .srt 큐시트를 생성한다", () => {
   const sample = `결과 목록:
 \`\`\`
 ### TRACK 1 — 테마송
-Style of Music (Suno): synth-pop, 120 BPM
+Style of Music (Suno): upbeat synth-pop, 122 BPM, airy female vocal
+Lyrics:
+[Intro]
+[Verse 1]
+새벽 공기 위로 퍼지는 향기
+[Chorus]
+한 입에 깨어나는 아침!
 NOTE: Custom 모드로 넣으세요.
 \`\`\`
 \`\`\`
-### SHOT 1 — 오프닝 컷
+### SHOT 1 — (6s) 오프닝 컷
 Shot: close-up
 Avoid: morphing
-EDIT: 자막 추가
+EDIT: 화면 중앙 자막 "새벽 6시, 줄 서서 먹는 한 입" 삽입
 \`\`\`
 ### OPTION 2 — 브랜드명
 Tagline: 한 줄 슬로건
@@ -125,9 +146,84 @@ NOTE: 상표 확인
   assert.equal(blockCleanPrompt(blocks[1]).includes("EDIT:"), false);
   assert.equal(blockCleanPrompt(blocks[1]).startsWith("###"), false);
   assert.equal(blocks[2].body.includes("| 요약 |"), false);
+
+  // TRACK의 Style / Lyrics 개별 추출 검증
+  const trackParts = extractTrackParts(blocks[0]);
+  assert.equal(
+    trackParts.style,
+    "upbeat synth-pop, 122 BPM, airy female vocal"
+  );
+  assert.ok(trackParts.lyrics?.includes("[Verse 1]"));
+  assert.ok(trackParts.lyrics?.includes("한 입에 깨어나는 아침!"));
+  assert.equal(trackParts.lyrics?.includes("NOTE:"), false);
+
+  // EDIT / NOTE 시각 분리 검증
+  const shotNotes = extractBlockNotes(blocks[1]);
+  assert.equal(shotNotes.editNotes.length, 1);
+  assert.ok(shotNotes.editNotes[0].includes("새벽 6시"));
+
+  // 자막 큐시트(.md / .srt) 추출 검증
+  const cueSheet = extractEditCueSheet(blocks);
+  assert.equal(cueSheet.count, 1);
+  assert.ok(cueSheet.markdown.includes("SHOT 1"));
+  assert.ok(cueSheet.srt.includes("00:00:05,000 --> 00:00:11,000"));
+  assert.ok(cueSheet.srt.includes("새벽 6시, 줄 서서 먹는 한 입"));
 });
 
-test("인텔리전스 도움말 진단(diagnoseContext) 및 키워드 검색(searchHelpKb)이 정상 작동한다", () => {
+test("URL 공유 링크 인코딩/디코딩, 토큰 계산, 프리셋 활성 판별, 하이라이트 추출이 정상 동작한다", () => {
+  const base = createDefaultUnifiedSession(SUITE);
+  base.active_pack = "music";
+  base.easy_mode = false;
+  base.pack_states.music.values.genre = "citypop_rnb";
+  base.pack_states.music.values.theme = "비 오는 서울 야경 드라이브";
+
+  const token = encodeShareState(base, SUITE);
+  assert.ok(token.length > 10);
+
+  const fresh = createDefaultUnifiedSession(SUITE);
+  const { session: restored, packId } = applyShareTokenToSession(
+    token,
+    fresh,
+    SUITE
+  );
+  assert.equal(packId, "music");
+  assert.equal(restored.easy_mode, false);
+  assert.equal(restored.pack_states.music.values.genre, "citypop_rnb");
+  assert.equal(
+    restored.pack_states.music.values.theme,
+    "비 오는 서울 야경 드라이브"
+  );
+
+  // 토큰 약산 및 하이라이트 구문 추출
+  const tokens = estimateTokenCount("안녕하세요 Hello World 프롬프트 테스트");
+  assert.ok(tokens > 5);
+
+  const highlights = collectUserHighlightTerms(
+    SUITE.packs.music.manifest,
+    restored.pack_states.music.values
+  );
+  assert.ok(highlights.includes("비 오는 서울 야경 드라이브"));
+
+  // 프리셋 활성 판별 및 2차 생성 도구 런처
+  const firstPreset = SUITE.catalog.packs[0].presets[0];
+  const mergedVals = {
+    ...base.pack_states.brand_campaign.values,
+    ...firstPreset.values,
+  };
+  assert.equal(isPresetActive(firstPreset, mergedVals), true);
+
+  const gens = getActiveGeneratorLaunchers({
+    music_tool: "both",
+    video_tool: "veo",
+  });
+  assert.deepEqual(
+    gens.map((g) => g.id),
+    ["suno", "udio", "veo"]
+  );
+  assert.ok(getVariablePlaceholder("music", "theme").includes("금요일"));
+});
+
+test("인텔리전스 도움말 진단(diagnoseContext) 및 갱신된 키워드 검색(searchHelpKb)이 정상 작동한다", () => {
   const musicMeta = SUITE.catalog.packs.find((p) => p.id === "music")!;
   const musicBundle = SUITE.packs.music;
 
@@ -151,6 +247,19 @@ test("인텔리전스 도움말 진단(diagnoseContext) 및 키워드 검색(sea
   const faceHits = searchHelpKb(SUITE.helpKb, "뮤비 얼굴 고정");
   assert.ok(faceHits.length >= 1);
   assert.equal(faceHits[0].id, "face_consistency");
+
+  // 신규 추가된 도움말 FAQ 검색 검증
+  const srtHits = searchHelpKb(SUITE.helpKb, "자막 srt 큐시트");
+  assert.ok(srtHits.length >= 1);
+  assert.equal(srtHits[0].id, "subtitle_cuesheet_srt");
+
+  const slotHits = searchHelpKb(SUITE.helpKb, "슬롯 공유 링크 프리셋");
+  assert.ok(slotHits.length >= 1);
+  assert.equal(slotHits[0].id, "workspace_slots_presets");
+
+  const shortcutHits = searchHelpKb(SUITE.helpKb, "단축키 라이트 다크 테마");
+  assert.ok(shortcutHits.length >= 1);
+  assert.equal(shortcutHits[0].id, "shortcuts_and_theme");
 });
 
 test("통합 세션(v2) 직렬화/역직렬화 및 하위호환(v1) 파싱이 작동한다", () => {

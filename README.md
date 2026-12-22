@@ -1,7 +1,7 @@
 # 통합 크리에이티브 & App·Web 메타 프롬프트 스튜디오
 
 **숏폼 · 뮤직비디오 · 음악(Suno/Udio) · 슬로건 · 네이밍 · 통합 브랜드 캠페인 · App/Web(100점 루브릭)** 제작을 하나로 통합한 **크로스플랫폼 메타 프롬프트 생성기**입니다.  
-API 키 없이 **Next.js 웹 스튜디오**, **Python 데스크톱 GUI (PySide6)**, **CLI** 세 가지 환경에서 동일한 `templates/`와 `.json` 작업 세션을 공유합니다.
+API 키 없이 **Next.js 웹 스튜디오**, **Python 데스크톱 GUI (PySide6)**, **Android 앱**, **CLI** 환경에서 동일한 `templates/`와 `.json` 작업 세션을 공유합니다.
 
 ---
 
@@ -19,44 +19,42 @@ API 키 없이 **Next.js 웹 스튜디오**, **Python 데스크톱 GUI (PySide6)
 
 ---
 
-## 2. 초보자도 바로 쓰는 핵심 편의 기능
+## 2. 핵심 편의 기능 & 워크플로 UX
 
-- **✨ 쉬운 3클릭 모드 & 원클릭 프리셋**: 복잡한 설정을 숨기고 핵심 3항목과 추천 프리셋 버튼만 보여 주어 처음 쓰는 사람도 클릭 3번으로 전문가급 프롬프트를 뽑을 수 있습니다. (상단 스위치로 언제든 **상세 모드** 전환 가능)
-- **🧠 인텔리전스 도움말 & 스마트 코치 시스템**:
-  - 현재 선택한 카테고리와 타깃 도구(`Suno`, `Udio`, `Veo`, `Kling`, `Runway`, `Sora`), 비어 있는 입력칸을 실시간 분석해 **프롬프트 준비도(%)**, **"지금 바로 할 일"**, **도구별 붙여넣기 순서 플레이북**을 자동 안내합니다.
-  - 궁금한 키워드(`Suno 발음`, `뮤비 얼굴 고정`, `슬로건 안 촌스럽게`, `어디에 붙여넣기` 등)를 즉시 검색할 수 있는 노하우 센터가 내장되어 있습니다.
-- **🔗 전 카테고리 주제 원클릭 공유**: 네이밍에서 적은 브랜드 설명이나 프리셋 주제를 버튼 하나로 슬로건·음악·숏폼·뮤직비디오에 동시에 연동해 이어서 작업할 수 있습니다.
-- **🧩 통합 블록 분할 도우미 (`SHOT` / `TRACK` / `OPTION` / `TASK`)**: AI가 출력한 긴 결과물을 항목별로 자동 분리하고, `[복사하고 다음 항목으로 →]` 클릭 시 사람용 메모(`EDIT:`, `NOTE:`)는 자동 제외한 순수 프롬프트만 복사합니다.
+- **✨ 쉬운 3클릭 모드 & 활성 프리셋 · 내 프리셋 저장**: 핵심 3항목과 추천 프리셋만 보여 주어 클릭 3번으로 전문가급 프롬프트를 완성하며, 자주 쓰는 설정은 **`[+ 내 프리셋 저장]`** 으로 등록해 원클릭 재사용할 수 있습니다.
+- **📁 다중 작업 슬롯 & 🔗 URL 설정 공유 링크**: 브라우저 내에서 여러 캠페인/아이디어를 슬롯별로 분리·복제하여 비교 작업할 수 있고, **`[설정 링크 공유]`** 버튼으로 현재 카테고리·옵션을 URL 링크 하나로 팀원에게 공유할 수 있습니다.
+- **👁️ 구조화 하이라이트 뷰어 & ✏️ 직접 다듬기 · 토큰 계산**: 긴 프롬프트의 섹션 구조를 정리해 보여주고 내가 입력한 조건이 반영된 위치를 실시간 하이라이트하며, 예상 토큰 수 표시 및 잠금 해제 직접 수정(원본 복원 지원)을 제공합니다.
+- **🚀 복사 + 타깃 AI 원클릭 런처**: 프롬프트 복사와 동시에 Claude / ChatGPT / Gemini 새 탭을 바로 열거나, 분할 도우미에서 Suno / Udio / Google Flow(Veo) / Kling / Runway / Sora 생성 창으로 즉시 연결합니다.
+- **🧩 고도화된 블록 분할 도우미 (`SHOT` / `TRACK` / `OPTION` / `TASK`)**:
+  - **Suno/Udio 칸별 개별 복사**: `TRACK` 블록 선택 시 **`[🎵 Style 태그만 복사]`** 와 **`[🎤 가사(Lyrics)만 복사]`** 버튼을 분리 제공합니다.
+  - **`EDIT:` / `NOTE:` 시각 카드 분리 & 자막 추출**: 클립보드 복사 시 자동 제외되는 편집/자막 지시를 별도 카드로 분리 표시하고, **`[🎬 자막 큐시트(.md)]`** 및 **`[💬 .srt 자막]`** 파일로 즉시 내려받을 수 있습니다.
+- **⌨️ 단축키 · ☀️/🌙 라이트/다크 테마 · 📱 모바일 플로팅 복사 바**: `Ctrl/Cmd + Enter`(즉시 복사), `Ctrl/Cmd + K`(도움말 검색), 분할 도우미 `↑/↓/Enter` 연속 복사, 라이트/다크 모드 전환, 모바일 하단 고정 액션 바를 지원합니다.
 
 ---
 
-## 3. 바로 실행하기 (웹 배포 URL & Windows 실행 파일)
+## 3. 바로 실행하기 (웹 배포 URL & 로컬 실행)
 
-### 🌐 라이브 웹 스튜디오 (설치 없이 즉시 접속)
+### 🌐 라이브 웹 스튜디오
 - **프로덕션 URL**: https://genrank-meta-prompt.vercel.app
 
-### 방법 A — Android 스마트폰 앱 (`.apk`)
-- **웹에서 바로 다운로드**: https://genrank-meta-prompt.vercel.app/downloads/creative-prompt-studio-1.0.apk
-- **로컬 설치 파일**: `creative-prompt-studio-1.0.apk` (휴대폰에서 다운로드 후 "출처를 알 수 없는 앱 설치" 허용하여 설치 → [docs/04-android-app.md](docs/04-android-app.md))
-
-### 방법 B — Windows 데스크톱 실행 파일 (`.exe`) 또는 배치 실행
-- **단독 실행 파일**: `dist\CreativePromptStudio\CreativePromptStudio.exe` 더블클릭 (Python 설치 불필요)
-- **스크립트 실행**: `desktop\run_windows.bat` 더블클릭 (또는 아래 명령 실행)
-```powershell
-pip install -r requirements.txt
-python desktop/app.py
-```
-
-### 방법 B — Next.js 웹 스튜디오
+### 방법 A — Next.js 웹 스튜디오
 ```powershell
 npm install
 npm run dev
 # 브라우저에서 http://localhost:3000 접속
 ```
 
-### 방법 C — 명령줄(CLI) 렌더링
+### 방법 B — Python 데스크톱 실행 (`PySide6`)
+```powershell
+pip install -r requirements.txt
+python desktop/app.py
+```
+
+### 방법 C — 명령줄(CLI) 렌더링 및 검증
 ```powershell
 npm run render -- --pack brand_campaign oneshot
 npm run render -- --pack music oneshot --set genre=citypop_rnb
-npm run examples
+npm test
+npm run typecheck
+npm run build
 ```

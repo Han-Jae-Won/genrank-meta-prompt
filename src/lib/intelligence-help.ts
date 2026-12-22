@@ -102,9 +102,9 @@ export function diagnoseContext(params: {
       nextActionDetail =
         "`### SHOT 1`, `### TRACK 1`, `### OPTION 1`, `### TASK 1` 머리줄을 자동 인식해 하나씩 복사할 수 있게 쪼개 줍니다.";
     } else {
-      nextActionTitle = `[복사하고 다음 항목으로] 버튼을 눌러 생성 도구에 순서대로 붙여넣으세요 (총 ${splitCount}개 감지됨)`;
+      nextActionTitle = `[복사하고 다음 항목으로] (또는 Enter)를 눌러 순서대로 붙여넣으세요 (총 ${splitCount}개 감지됨)`;
       nextActionDetail =
-        "사람 확인용 `EDIT:` 및 `NOTE:` 줄은 클립보드 복사 시 자동으로 제외되므로 생성 AI에 그대로 넣으면 됩니다.";
+        "`EDIT:`/`NOTE:` 메모는 자동 제외되며, 음악 `TRACK`은 Style/가사 개별 복사, 영상 `EDIT:`는 상단 `.srt` 자막 추출을 지원합니다.";
     }
   } else if (missingInputs.length > 0) {
     nextActionTitle = `먼저 '${missingInputs[0].label}' 입력칸에 이전 단계 AI 답변을 붙여넣으세요`;

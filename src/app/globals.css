@@ -1,11 +1,26 @@
 @import "tailwindcss";
 
-:root {
+:root,
+html[data-theme="dark"] {
   --bg-canvas: #070b14;
-  --bg-surface: #0f172a;
+  --bg-surface: #0d1425;
   --bg-elevated: #162038;
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
+  --scroll-track: #070b14;
+  --scroll-thumb: #1e293b;
+  --scroll-thumb-hover: #334155;
+}
+
+html[data-theme="light"] {
+  --bg-canvas: #f1f5f9;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f8fafc;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --scroll-track: #e2e8f0;
+  --scroll-thumb: #cbd5e1;
+  --scroll-thumb-hover: #94a3b8;
 }
 
 * {
@@ -28,6 +43,9 @@ body {
     sans-serif;
   margin: 0;
   padding: 0;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 ::-webkit-scrollbar {
@@ -36,14 +54,27 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #070b14;
+  background: var(--scroll-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: var(--scroll-thumb);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: var(--scroll-thumb-hover);
+}
+
+@keyframes promptFlash {
+  0% {
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+.prompt-updated-flash {
+  animation: promptFlash 0.65s ease-out;
 }
