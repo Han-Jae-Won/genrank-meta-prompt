@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -28,6 +28,7 @@ import {
   ListChecks,
   Lock,
   Map as MapIcon,
+  Menu,
   Moon,
   Music,
   Mic,
@@ -157,6 +158,7 @@ export default function PromptStudio({
   const [hydrated, setHydrated] = useState(false);
   const [theme, setTheme] = useState<StudioTheme>("dark");
   const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [wizardMode, setWizardMode] = useState(false);
 
   const [mainTab, setMainTab] = useState<MainTab>("oneshot");
@@ -1519,11 +1521,15 @@ export default function PromptStudio({
                       isScrolled ? "text-sm sm:text-base" : "text-base sm:text-lg"
                     } ${isLight ? "text-slate-900" : "text-white"}`}
                   >
-                    클릭 3번 AI 제작 도우미 (노래 · 영상 · 문구 · 이름 · 앱)
+                    클릭 3번 AI 제작 도우미
+                    <span className="hidden sm:inline">
+                      {" "}
+                      (노래 · 영상 · 문구 · 이름 · 앱)
+                    </span>
                   </h1>
                   {!isScrolled && (
                     <span
-                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                      className={`hidden sm:inline rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                         isLight
                           ? "border-indigo-200 bg-indigo-50 text-indigo-700"
                           : "border-indigo-400/30 bg-indigo-500/15 text-indigo-200"
@@ -1544,6 +1550,22 @@ export default function PromptStudio({
                 )}
               </div>
             </div>
+
+            {/* 휴대폰에서는 보조 메뉴를 접어 첫 화면 공간을 확보 */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="header-tools"
+              className={`sm:hidden inline-flex min-h-[44px] items-center gap-1 rounded-xl border px-3 text-xs font-bold ${neutralBtn}`}
+            >
+              {mobileMenuOpen ? (
+                <X className="h-4 w-4" />
+              ) : (
+                <Menu className="h-4 w-4" />
+              )}
+              <span>메뉴</span>
+            </button>
 
             {/* 쉬운 모드 / 상세 모드 스위치 + 테마 + 공유 + 도움말 + 파일 메뉴 */}
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -1598,6 +1620,12 @@ export default function PromptStudio({
                 </button>
               </div>
 
+              <div
+                id="header-tools"
+                className={`${
+                  mobileMenuOpen ? "flex" : "hidden"
+                } w-full flex-wrap items-center gap-1.5 sm:contents`}
+              >
               <button
                 type="button"
                 onClick={() => {
@@ -1605,28 +1633,28 @@ export default function PromptStudio({
                   setHelpOpen(true);
                 }}
                 title="초보자용 한장 그림 도식 가이드 열기"
-                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                className={`inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
                   isLight
                     ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
                     : "border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25"
                 }`}
               >
                 <MapIcon className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">한장 그림</span>
+                <span className="sm:inline">한장 그림</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleShareUrl}
                 title="현재 카테고리와 설정값을 공유 링크(URL)로 복사"
-                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                className={`inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
                   isLight
                     ? "border-indigo-300 bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
                     : "border-indigo-400/40 bg-indigo-500/15 text-indigo-200 hover:bg-indigo-500/25"
                 }`}
               >
                 <Link2 className="h-3.5 w-3.5" />
-                <span className="hidden md:inline">설정 링크 공유</span>
+                <span className="sm:hidden md:inline">설정 링크 공유</span>
               </button>
 
               <button
@@ -1636,7 +1664,7 @@ export default function PromptStudio({
                   setHelpOpen(true);
                 }}
                 title="인텔리전스 도움말 & 단축키 (Ctrl+K)"
-                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                className={`inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
                   isLight
                     ? "border-amber-400 bg-amber-50 text-amber-800 hover:bg-amber-100"
                     : "border-amber-400/40 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25"
@@ -1650,14 +1678,14 @@ export default function PromptStudio({
                 type="button"
                 onClick={toggleTheme}
                 title={isLight ? "다크 모드로 전환" : "라이트 모드로 전환"}
-                className={`inline-flex min-h-[36px] items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${neutralBtn}`}
+                className={`inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition ${neutralBtn}`}
               >
                 {isLight ? (
                   <Moon className="h-3.5 w-3.5 text-indigo-600" />
                 ) : (
                   <Sun className="h-3.5 w-3.5 text-amber-300" />
                 )}
-                <span className="hidden xl:inline">
+                <span className="sm:hidden xl:inline">
                   {isLight ? "다크" : "라이트"}
                 </span>
               </button>
@@ -1683,10 +1711,10 @@ export default function PromptStudio({
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 title="작업 파일(.json) 불러오기"
-                className={`inline-flex min-h-[36px] items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs transition ${neutralBtn}`}
+                className={`inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs transition ${neutralBtn}`}
               >
                 <Upload className="h-3.5 w-3.5" />
-                <span className="hidden xl:inline">불러오기</span>
+                <span className="sm:hidden xl:inline">불러오기</span>
               </button>
               <input
                 ref={fileInputRef}
@@ -1699,11 +1727,12 @@ export default function PromptStudio({
                 type="button"
                 onClick={handleExportSession}
                 title="통합 작업 파일(.json) 내보내기"
-                className={`inline-flex min-h-[36px] items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs transition ${neutralBtn}`}
+                className={`inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs transition ${neutralBtn}`}
               >
                 <FileJson className="h-3.5 w-3.5" />
-                <span className="hidden xl:inline">저장(.json)</span>
+                <span className="sm:hidden xl:inline">저장(.json)</span>
               </button>
+              </div>
             </div>
           </div>
 
@@ -1904,6 +1933,7 @@ export default function PromptStudio({
                     if (e.key === "Escape") setRenamingSlot(false);
                   }}
                   autoFocus
+                  aria-label="작업방 이름"
                   placeholder="슬롯 이름"
                   className={`rounded-lg border px-2 py-1 text-xs w-28 focus:outline-none ${
                     isLight
@@ -2216,6 +2246,7 @@ export default function PromptStudio({
                     if (e.key === "Escape") setAddingPreset(false);
                   }}
                   autoFocus
+                  aria-label="내 프리셋 이름"
                   placeholder="내 프리셋 이름..."
                   className={`rounded-full border px-3 py-1 text-xs w-36 focus:outline-none ${
                     isLight
@@ -2370,14 +2401,14 @@ export default function PromptStudio({
               ) : (
                 <div className="space-y-2.5 text-xs">
                   <div className="space-y-1">
-                    <label
+                    <label htmlFor="booster-appeal"
                       className={`block font-bold ${
                         isLight ? "text-slate-800" : "text-slate-200"
                       }`}
                     >
                       ✨ 강조할 장소·계절·소재 고유 매력 (작품성 40점 핵심)
                     </label>
-                    <input
+                    <input id="booster-appeal"
                       type="text"
                       value={contestBooster.subjectAppeal}
                       onChange={(e) => {
@@ -2397,14 +2428,14 @@ export default function PromptStudio({
                   </div>
 
                   <div className="space-y-1">
-                    <label
+                    <label htmlFor="booster-message"
                       className={`block font-bold ${
                         isLight ? "text-slate-800" : "text-slate-200"
                       }`}
                     >
                       💬 관통할 핵심 한 줄 메시지
                     </label>
-                    <input
+                    <input id="booster-message"
                       type="text"
                       value={contestBooster.coreMessage}
                       onChange={(e) => {
@@ -2425,7 +2456,7 @@ export default function PromptStudio({
 
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
-                      <label
+                      <label htmlFor="booster-criteria"
                         className={`font-bold ${
                           isLight ? "text-slate-800" : "text-slate-200"
                         }`}
@@ -2449,7 +2480,7 @@ export default function PromptStudio({
                         </button>
                       )}
                     </div>
-                    <textarea
+                    <textarea id="booster-criteria"
                       rows={3}
                       value={contestBooster.customCriteria}
                       onChange={(e) => {
@@ -3054,7 +3085,7 @@ export default function PromptStudio({
                       return (
                         <div key={inp.id} className="space-y-1.5">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <label
+                            <label htmlFor={`step-input-${inp.id}`}
                               className={`text-xs font-semibold ${
                                 isLight ? "text-slate-800" : "text-slate-200"
                               }`}
@@ -3121,7 +3152,7 @@ export default function PromptStudio({
                               </button>
                             </div>
                           </div>
-                          <textarea
+                          <textarea id={`step-input-${inp.id}`}
                             rows={3}
                             value={val}
                             onChange={(e) =>
@@ -3324,6 +3355,7 @@ export default function PromptStudio({
                   />
                 ) : (
                   <textarea
+                    aria-label="AI 주문서 원문"
                     readOnly={!isDirectEditUnlocked}
                     value={finalPromptText}
                     onChange={(e) => setCustomPromptDraft(e.target.value)}
@@ -3520,6 +3552,7 @@ export default function PromptStudio({
                   rows={4}
                   value={packState.blocks_output}
                   onChange={(e) => setSplitterText(e.target.value)}
+                  aria-label="AI 답변 붙여넣기"
                   placeholder="ChatGPT나 Claude에서 받은 답변 전체를 여기에 붙여넣기(Ctrl+V) 하세요! 노래·장면·후보별로 알아서 깔끔하게 조각내 드립니다."
                   className={`w-full rounded-xl border p-3 font-mono text-xs focus:border-indigo-500 focus:outline-none ${
                     isLight
@@ -3581,6 +3614,7 @@ export default function PromptStudio({
                           >
                             <input
                               type="checkbox"
+                              aria-label={`${b.title} 완료 표시`}
                               checked={doneSet.has(idx)}
                               onChange={() => toggleBlockDone(idx)}
                               onClick={(e) => e.stopPropagation()}
@@ -4071,6 +4105,7 @@ export default function PromptStudio({
                   type="text"
                   value={helpQuery}
                   onChange={(e) => setHelpQuery(e.target.value)}
+                  aria-label="도움말 검색"
                   placeholder="궁금한 키워드를 입력하세요 (예: Suno 가사 분리, 자막 srt, 슬롯, 공유 링크, 직접 수정, 단축키...)"
                   className={`w-full min-h-[44px] rounded-xl border pl-10 pr-9 py-2 text-xs sm:text-sm focus:border-amber-400 focus:outline-none ${
                     isLight
@@ -4194,6 +4229,7 @@ function VariableField({
   isLight: boolean;
   onChange: (val: string) => void;
 }) {
+  const fieldId = useId();
   if (variable.type === "select") {
     const selectedOpt = (variable.options ?? []).find(
       (opt) => opt.value === value
@@ -4201,6 +4237,7 @@ function VariableField({
     return (
       <div className="space-y-1">
         <label
+          htmlFor={fieldId}
           className={`block text-xs font-semibold ${
             isLight ? "text-slate-800" : "text-slate-200"
           }`}
@@ -4208,6 +4245,7 @@ function VariableField({
           {variable.label}
         </label>
         <select
+          id={fieldId}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           className={`w-full min-h-[42px] rounded-xl border px-3 py-2 text-xs sm:text-sm focus:border-indigo-500 focus:outline-none ${
@@ -4239,6 +4277,7 @@ function VariableField({
     return (
       <div className="space-y-1">
         <label
+          htmlFor={fieldId}
           className={`block text-xs font-semibold ${
             isLight ? "text-slate-800" : "text-slate-200"
           }`}
@@ -4246,6 +4285,7 @@ function VariableField({
           {variable.label}
         </label>
         <input
+          id={fieldId}
           type="number"
           min={variable.min}
           max={variable.max}
@@ -4265,6 +4305,7 @@ function VariableField({
     <div className="space-y-1">
       <div className="flex items-center justify-between gap-2">
         <label
+          htmlFor={fieldId}
           className={`block text-xs font-semibold ${
             isLight ? "text-slate-800" : "text-slate-200"
           }`}
@@ -4288,6 +4329,7 @@ function VariableField({
         )}
       </div>
       <textarea
+          id={fieldId}
         rows={variable.multiline ? 3 : 2}
         value={value}
         onChange={(e) => onChange(e.target.value)}

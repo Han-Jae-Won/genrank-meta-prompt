@@ -1,10 +1,25 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "통합 크리에이티브 & App·Web 메타 프롬프트 스튜디오",
-  description:
-    "숏폼 · 뮤직비디오 · 음악(Suno/Udio) · 슬로건 · 네이밍 · App·Web 통합 원샷 및 단계별 메타 프롬프트 생성기 (쉬운 3클릭 모드 & 인텔리전스 도움말 내장)",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "ko_KR",
+    url: "/",
+    siteName: SITE_TITLE,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export default function RootLayout({
