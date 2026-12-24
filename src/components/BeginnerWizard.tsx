@@ -522,7 +522,7 @@ export default function BeginnerWizard({
                 초보자 안내 마법사
               </h2>
               <p
-                className={`text-xs ${
+                className={`hidden sm:block text-xs ${
                   isLight ? "text-slate-500" : "text-slate-400"
                 }`}
               >
@@ -531,7 +531,8 @@ export default function BeginnerWizard({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          {/* 휴대폰에서는 같은 기능이 상단 메뉴에 있어 숨김 */}
+          <div className="hidden sm:flex items-center gap-2">
             <button
               type="button"
               onClick={() => setShowDiagram((v) => !v)}
@@ -602,7 +603,7 @@ export default function BeginnerWizard({
             </span>
           </div>
           <div
-            className={`w-full h-2.5 rounded-full overflow-hidden ${
+            className={`hidden sm:block w-full h-2.5 rounded-full overflow-hidden ${
               isLight ? "bg-slate-200" : "bg-slate-800"
             }`}
           >
@@ -628,7 +629,7 @@ export default function BeginnerWizard({
         </div>
 
         {/* 4단계 시각 스테퍼 도식 */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+        <div className="grid grid-cols-4 gap-2 sm:pt-1">
           {wizardStepsMeta.map((st) => {
             const isActive = wizardStep === st.num;
             const isDone = wizardStep > st.num;
@@ -637,7 +638,8 @@ export default function BeginnerWizard({
                 key={st.num}
                 type="button"
                 onClick={() => setWizardStep(st.num)}
-                className={`rounded-xl border px-3 py-2.5 text-xs font-bold text-left transition flex items-center justify-between gap-1 ${
+                aria-current={isActive ? "step" : undefined}
+                className={`rounded-xl border px-3 py-2.5 min-h-[44px] sm:min-h-0 text-xs font-bold text-left transition flex items-center justify-center sm:justify-between gap-1 ${
                   isActive
                     ? "border-emerald-400 bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20"
                     : isDone
@@ -649,7 +651,10 @@ export default function BeginnerWizard({
                         : "border-slate-800 bg-slate-900/60 text-slate-400 hover:text-slate-200"
                 }`}
               >
-                <span>{st.label}</span>
+                <span className="sm:hidden" aria-hidden="true">
+                  {st.label.slice(0, 1)}
+                </span>
+                <span className="sr-only sm:not-sr-only">{st.label}</span>
                 {isDone && <Check className="h-3.5 w-3.5 shrink-0" />}
               </button>
             );
@@ -675,9 +680,9 @@ export default function BeginnerWizard({
 
       {/* ==================== STEP 1: 무엇을 만들까요? ==================== */}
       {wizardStep === 1 && (
-        <section className={`${surfaceCls} p-5 sm:p-7 space-y-5`}>
+        <section className={`${surfaceCls} p-4 sm:p-7 space-y-3 sm:space-y-5`}>
           <div className="space-y-1">
-            <span className="inline-block rounded-full bg-indigo-500/20 px-3 py-0.5 text-xs font-bold text-indigo-400">
+            <span className="hidden sm:inline-block rounded-full bg-indigo-500/20 px-3 py-0.5 text-xs font-bold text-indigo-400">
               1단계 / 4단계
             </span>
             <h3
@@ -868,7 +873,7 @@ export default function BeginnerWizard({
           {primaryVarSpec && (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label
+                <label htmlFor="wizard-topic"
                   className={`text-xs sm:text-sm font-extrabold ${
                     isLight ? "text-slate-900" : "text-white"
                   }`}
@@ -886,7 +891,7 @@ export default function BeginnerWizard({
                   </button>
                 )}
               </div>
-              <textarea
+              <textarea id="wizard-topic"
                 rows={3}
                 value={values[primaryVarSpec.id] ?? ""}
                 onChange={(e) =>
@@ -917,14 +922,14 @@ export default function BeginnerWizard({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {otherEasyVars.map((v) => (
                 <div key={v.id} className="space-y-1">
-                  <label
+                  <label htmlFor={`wizard-${v.id}`}
                     className={`block text-xs font-bold ${
                       isLight ? "text-slate-700" : "text-slate-200"
                     }`}
                   >
                     {v.label}
                   </label>
-                  <select
+                  <select id={`wizard-${v.id}`}
                     value={values[v.id] ?? ""}
                     onChange={(e) => onChangeVariable(v.id, e.target.value)}
                     className={`w-full min-h-[44px] rounded-xl border px-3 py-2 text-xs sm:text-sm font-medium focus:border-indigo-500 focus:outline-none ${
@@ -984,10 +989,10 @@ export default function BeginnerWizard({
               {contestBooster.enabled && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   <div className="space-y-1">
-                    <label className="block text-xs font-bold">
+                    <label htmlFor="wizard-booster-appeal" className="block text-xs font-bold">
                       ✨ 꼭 살리고 싶은 장소·계절·소재 매력 (선택)
                     </label>
-                    <input
+                    <input id="wizard-booster-appeal"
                       type="text"
                       value={contestBooster.subjectAppeal}
                       onChange={(e) =>
@@ -1004,10 +1009,10 @@ export default function BeginnerWizard({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="block text-xs font-bold">
+                    <label htmlFor="wizard-booster-message" className="block text-xs font-bold">
                       💬 전하고 싶은 한 줄 메시지 (선택)
                     </label>
-                    <input
+                    <input id="wizard-booster-message"
                       type="text"
                       value={contestBooster.coreMessage}
                       onChange={(e) =>
@@ -1338,6 +1343,7 @@ export default function BeginnerWizard({
             rows={4}
             value={splitterText}
             onChange={(e) => onSetSplitterText(e.target.value)}
+            aria-label="AI 답변 붙여넣기"
             placeholder="방금 ChatGPT / Claude가 출력한 전체 답변을 여기에 붙여넣으세요 (Ctrl+V)"
             className={`w-full rounded-2xl border-2 p-3.5 font-mono text-xs focus:border-indigo-500 focus:outline-none ${
               isLight
