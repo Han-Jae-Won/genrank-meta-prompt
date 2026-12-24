@@ -16,7 +16,7 @@ android {
         versionName = "1.0"
     }
 
-    // 루트의 templates/ 폴더(7개 팩 + help_kb.json)를 그대로 앱 assets로 공유합니다
+    // 루트의 templates/ 폴더(8개 팩 + help_kb.json)를 그대로 앱 assets로 공유합니다
     sourceSets["main"].assets.srcDirs("../../templates")
 
     buildTypes {

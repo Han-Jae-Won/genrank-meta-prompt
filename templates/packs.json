@@ -98,7 +98,7 @@
             "duration": "45s",
             "format": "fast_info",
             "hook_style": "myth_bust",
-            "video_tool": "sora",
+            "video_tool": "veo",
             "idea": "사람들이 매일 마시는 커피 타이밍 중 오히려 피로를 2배로 늘리는 최악의 시간대"
           }
         },
@@ -345,10 +345,78 @@
     },
     {
       "id": "app_web",
-      "name": "App·Web 서비스 (100점 점검)",
+      "name": "App·Web 서비스",
       "shortName": "💻 App·Web",
       "icon": "💻",
-      "tagline": "100점 완성도 기준(독창성·데이터·확산·완성도·사용자)으로 웹사이트·앱 기획부터 코드까지 제작",
+      "tagline": "어떤 웹사이트나 앱이든 아이디어 한 줄로 기획부터 코드, 배포 안내까지 제작",
+      "pasteGuide": "주문서를 복사해 코딩 AI(Cursor / Claude Code / Antigravity)나 ChatGPT/Claude에 붙여넣으면 기획부터 실제 동작 코드까지 만들어 줍니다",
+      "easyVariables": [
+        "platform",
+        "domain",
+        "idea"
+      ],
+      "splitterLabel": "개발 작업 단계별 조각내기",
+      "presets": [
+        {
+          "id": "store_booking",
+          "label": "🏪 동네 가게 예약 페이지",
+          "desc": "손님이 날짜와 시간을 골라 예약하고 사장님이 확인하는 페이지",
+          "values": {
+            "platform": "web_app",
+            "domain": "local_store",
+            "data_source": "cloud_db",
+            "differentiator": "simplest",
+            "share_feature": "share_link",
+            "idea": "동네 미용실 손님이 전화 없이 빈 시간을 보고 예약하고, 사장님은 휴대폰으로 오늘 예약을 확인하는 페이지"
+          }
+        },
+        {
+          "id": "budget_app",
+          "label": "💰 간단한 가계부",
+          "desc": "로그인 없이 쓰고 이번 달 남은 돈을 바로 보는 가계부",
+          "values": {
+            "platform": "mobile_pwa",
+            "domain": "finance_budget",
+            "data_source": "local_device",
+            "differentiator": "simplest",
+            "share_feature": "none",
+            "idea": "지출을 3초 안에 적고 이번 달에 얼마나 더 쓸 수 있는지 바로 보여 주는 1인용 가계부"
+          }
+        },
+        {
+          "id": "portfolio_site",
+          "label": "🎨 나를 소개하는 포트폴리오",
+          "desc": "작업과 경력을 보여 주고 연락으로 이어지는 홈페이지",
+          "values": {
+            "platform": "website",
+            "domain": "portfolio",
+            "data_source": "none",
+            "differentiator": "niche_fit",
+            "share_feature": "seo_public",
+            "idea": "프리랜서 디자이너의 대표 작업 6개와 소개, 연락 방법을 한 페이지에 담은 포트폴리오"
+          }
+        },
+        {
+          "id": "work_automation",
+          "label": "📊 엑셀 업무 자동화 도구",
+          "desc": "파일을 올리면 정리된 표와 요약을 돌려주는 도구",
+          "values": {
+            "platform": "widget_platform",
+            "domain": "b2b_workflow",
+            "data_source": "user_files",
+            "differentiator": "faster_workflow",
+            "share_feature": "none",
+            "idea": "매주 받는 주문 엑셀 파일을 올리면 상품별 합계를 계산하고 정리된 파일로 내려받는 도구"
+          }
+        }
+      ]
+    },
+    {
+      "id": "genrank_contest",
+      "name": "GenRank 공모전 App·Web",
+      "shortName": "🏆 GenRank 공모전",
+      "icon": "🏆",
+      "tagline": "GenRank.com 데이터를 쓰는 공모전 출품작을 심사 기준(독창성·데이터·확산·완성도·사용자)에 맞춰 제작",
       "pasteGuide": "주문서를 복사해 코딩 AI(Cursor / Claude Code / Antigravity)나 ChatGPT/Claude에 붙여넣으면 기획부터 실제 동작 코드까지 만들어 줍니다",
       "easyVariables": ["platform", "domain", "idea"],
       "splitterLabel": "개발 작업 단계별 조각내기",

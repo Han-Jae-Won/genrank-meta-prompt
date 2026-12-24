@@ -112,10 +112,98 @@ export function evaluateRubricCoverage(
   ];
 
   return {
-    rubricTitle: "App·Web 100점 완성도 점검표",
+    rubricTitle: "GenRank 공모전 100점 점검표",
     totalPoints: axes.reduce((acc, cur) => acc + cur.points, 0),
     axes,
     checklist,
+  };
+}
+
+/** 💻 App·Web 범용 완성도 점검 (주문서의 quality_100.md 기준과 동일한 배점) */
+export function evaluateAppWebQuality(
+  values: Record<string, string>
+): RubricEvaluationResult {
+  const idea = (values.idea || "").trim();
+  const persona = (values.target_persona || "").trim();
+  const usesServerData =
+    values.data_source === "cloud_db" || values.data_source === "external_api";
+
+  const axes: RubricAxisStatus[] = [
+    {
+      id: "problem_user",
+      title: "문제와 사용자",
+      points: 25,
+      gradeLabel: idea ? "만들 것 정해짐" : "AI가 아이디어 추천",
+      ready: Boolean(idea),
+      summary: "누가 어떤 순간에 왜 쓰는지 정하고, 그 문제를 직접 푸는 기능부터 만듭니다.",
+      tip: persona
+        ? "적어 주신 사용자와 상황이 첫 화면과 기능 순서에 반영됩니다."
+        : "누가 언제 쓰는지 한 줄 적으면 필요한 기능이 더 정확해집니다. (상세 모드)",
+    },
+    {
+      id: "usability",
+      title: "사용성",
+      points: 25,
+      gradeLabel: "휴대폰 · 접근성 규칙 포함",
+      ready: true,
+      summary: "설명 없이 끝까지 쓸 수 있는 흐름과 360px 휴대폰 화면, 이름표와 키보드 조작을 요구합니다.",
+      tip: "완성된 화면을 처음 보는 사람에게 건네고 막히는 곳이 있는지 확인해 보세요.",
+    },
+    {
+      id: "completeness",
+      title: "완성도",
+      points: 20,
+      gradeLabel: "빈 화면 · 오류 처리 포함",
+      ready: true,
+      summary: "첫 사용, 불러오는 중, 오류, 잘못된 입력까지 모두 처리하도록 요구합니다.",
+      tip: "인터넷을 끊거나 빈칸으로 제출해도 안내가 나오는지 확인하세요.",
+    },
+    {
+      id: "data_security",
+      title: "데이터와 보안",
+      points: 15,
+      gradeLabel: usesServerData ? "서버 보안 확인 필요" : "최소 수집 규칙 포함",
+      ready: true,
+      summary: "필요한 정보만 받고 비밀 키는 서버에만 두며, 가짜 정보는 예시라고 표시합니다.",
+      tip: usesServerData
+        ? "공개하기 전에 API 키 노출 여부와 다른 사용자의 데이터 접근 차단을 확인하세요."
+        : "저장할 필요가 없는 정보는 받지 않는 것이 가장 안전합니다.",
+    },
+    {
+      id: "difference",
+      title: "차별성",
+      points: 15,
+      gradeLabel:
+        (values.differentiator || "auto") === "auto"
+          ? "AI가 차별점 추천"
+          : "차별화 방향 선택됨",
+      ready: true,
+      summary: "비슷한 서비스 대신 쓸 이유를 하나 이상 분명하게 만듭니다.",
+      tip: "기능을 늘리기보다 한 가지를 더 쉽고 빠르게 만드는 편이 효과적입니다.",
+    },
+  ];
+
+  return {
+    rubricTitle: "App·Web 완성도 점검표",
+    totalPoints: axes.reduce((acc, cur) => acc + cur.points, 0),
+    axes,
+    checklist: [
+      {
+        id: "web_chk_1",
+        category: "사용성 25점",
+        text: "처음 온 사람이 설명 없이 휴대폰에서 핵심 기능을 끝까지 쓸 수 있나요?",
+      },
+      {
+        id: "web_chk_2",
+        category: "완성도 20점",
+        text: "빈 화면, 오류, 새로고침 상황에서도 멈추거나 내용이 사라지지 않나요?",
+      },
+      {
+        id: "web_chk_3",
+        category: "보안 15점",
+        text: "비밀 키나 다른 사람의 데이터가 브라우저와 저장소에 노출되지 않나요?",
+      },
+    ],
   };
 }
 
@@ -140,8 +228,11 @@ export function evaluateUniversalQualityRubric(params: {
     coreMessage = "",
   } = params;
 
-  if (packId === "app_web" && !boosterEnabled) {
+  if (packId === "genrank_contest" && !boosterEnabled) {
     return evaluateRubricCoverage(values);
+  }
+  if (packId === "app_web" && !boosterEnabled) {
+    return evaluateAppWebQuality(values);
   }
 
   const isVideoPack =

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "GenRank.com 공모전 100점 루브릭 기반 App·Web 제작용 원샷 및 단계별 메타 프롬프트 생성기",
+  "description": "음악·영상·문구·이름·App·Web 제작용 원샷 및 단계별 메타 프롬프트 생성기",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

@@ -95,8 +95,7 @@
       "options": [
         {"value": "veo", "label": "Google Veo (8초 시네마틱 + 보컬/사운드 무드 연동)", "prompt": "Google Veo (8초 단위 고화질 시네마틱 컷, 정밀한 조명·카메라 워킹 제어)"},
         {"value": "kling", "label": "Kling AI (인물 표정 연기·퍼포먼스 모션 특화)", "prompt": "Kling AI (인물 감정 연기, 머리카락·의상 흔들림, 유려한 카메라 모션 제어)"},
-        {"value": "runway", "label": "Runway Gen-3/Gen-4 (감각적 미장센·트랜지션 특화)", "prompt": "Runway (독보적 색감·렌즈 플레어·속도감 있는 카메라 워킹 중심 연출)"},
-        {"value": "sora", "label": "OpenAI Sora (초현실 공간 전환·롱테이크 무드)", "prompt": "OpenAI Sora (초현실적 공간 스케일과 자연스러운 물리 세계 디테일 구현)"}
+        {"value": "runway", "label": "Runway Gen-3/Gen-4 (감각적 미장센·트랜지션 특화)", "prompt": "Runway (독보적 색감·렌즈 플레어·속도감 있는 카메라 워킹 중심 연출)"}
       ]
     },
     {

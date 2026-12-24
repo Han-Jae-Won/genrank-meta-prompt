@@ -9,8 +9,8 @@
       "default": "suno",
       "options": [
         {"value": "suno", "label": "Suno AI (Custom Mode: Lyrics 메타태그 + Style 영문 태그)", "prompt": "Suno AI Custom Mode (`Lyrics` 칸용 구조 메타태그 가사 + `Style of Music` 칸용 150자 이내 압축 영문 사운드 키워드 + `Exclude Styles` 네거티브 태그)"},
-        {"value": "udio", "label": "Udio (고해상도 사운드 프로덕션 프롬프트 + 섹션별 확장)", "prompt": "Udio (`Prompt` 칸용 세부 사운드·보컬 프로덕션 영문 프롬프트 + 32초 섹션별 확장 가사/구성 태그)"},
-        {"value": "both", "label": "Suno & Udio 겸용 패키지 (두 도구용 프롬프트 모두 제공)", "prompt": "Suno Custom Mode용 태그 세트와 Udio 전용 프로덕션 프롬프트를 둘 다 구분해 출력"}
+        {"value": "udio", "label": "Udio (다운로드 제한 있음 · 고해상도 사운드 프로덕션 프롬프트 + 섹션별 확장)", "prompt": "Udio (`Prompt` 칸용 세부 사운드·보컬 프로덕션 영문 프롬프트 + 32초 섹션별 확장 가사/구성 태그)"},
+        {"value": "both", "label": "Suno & Udio 겸용 패키지 (Udio는 다운로드 제한 있음 · 두 도구용 프롬프트 모두 제공)", "prompt": "Suno Custom Mode용 태그 세트와 Udio 전용 프로덕션 프롬프트를 둘 다 구분해 출력"}
       ]
     },
     {

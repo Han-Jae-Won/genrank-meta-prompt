@@ -1,0 +1,445 @@
+{
+  "version": 1,
+  "name": "GenRank 공모전 App·Web 메타 프롬프트 생성기",
+  "placeholder_syntax": "{{variable_id}} 는 조건 변수 값으로, {{input:input_id}} 는 이전 단계 결과로, {{include:path}} 는 공통 규칙 파일로 치환됩니다.",
+  "variables": [
+    {
+      "id": "ai_tool",
+      "label": "타깃 AI 도구",
+      "type": "select",
+      "default": "agent_ide",
+      "options": [
+        {
+          "value": "agent_ide",
+          "label": "에이전트 코딩 도구 (Claude Code / Antigravity / Cursor)",
+          "prompt": "파일 생성·터미널 실행·빌드 검증이 가능한 에이전트 코딩 도구(Claude Code / Antigravity / Cursor). 설계 요약 후 실제 실행 가능한 전체 프로젝트 파일과 테스트, README까지 직접 작성·검증하세요"
+        },
+        {
+          "value": "chat_llm",
+          "label": "일반 AI 채팅 (Claude Web / ChatGPT)",
+          "prompt": "대화창 기반 AI(Claude Web / ChatGPT). 바로 복사해 프로젝트를 세팅할 수 있도록 폴더 구조, 핵심 모듈 전체 코드(생략 금지), 환경변수 예시, README 전문을 명확한 코드 블록으로 제공하세요"
+        },
+        {
+          "value": "hybrid",
+          "label": "하이브리드 (기획·설계는 채팅 AI → 구현은 에이전트)",
+          "prompt": "기획·데이터 설계는 사람과 검토하기 좋게 표와 명세로 정리하고, 구현 지시는 코딩 에이전트에 바로 붙여넣을 수 있는 자기완결적(Self-contained) 프롬프트 블록으로 출력하세요"
+        }
+      ]
+    },
+    {
+      "id": "platform",
+      "label": "제작 서비스 형태",
+      "type": "select",
+      "default": "web_app",
+      "options": [
+        {
+          "value": "web_app",
+          "label": "반응형 웹 서비스 (Desktop + Mobile Web)",
+          "prompt": "모바일(360px~)과 데스크톱 모두 완벽히 대응하는 반응형 웹 애플리케이션"
+        },
+        {
+          "value": "mobile_pwa",
+          "label": "모바일 퍼스트 웹앱 / PWA",
+          "prompt": "스마트폰 한 손 조작과 홈 화면 추가(PWA)에 최적화된 모바일 퍼스트 웹앱 (데스크톱에서도 중앙 프레임/반응형으로 깔끔히 동작)"
+        },
+        {
+          "value": "mobile_native",
+          "label": "모바일 앱 + 웹 프리뷰 (Expo / React Native Web)",
+          "prompt": "모바일 네이티브 UX와 심사위원 즉시 체험용 웹 배포 주소를 동시에 제공하는 크로스플랫폼 앱(Expo Web + 서버 API 프록시)"
+        },
+        {
+          "value": "widget_platform",
+          "label": "인터랙티브 도구 + 임베드/공유 뷰어 웹",
+          "prompt": "로그인 없이 즉시 결과를 뽑고 외부 블로그·SNS·노션에 공유 카드/위젯으로 퍼뜨릴 수 있는 인터랙티브 웹 도구"
+        }
+      ]
+    },
+    {
+      "id": "tech_stack",
+      "label": "기술 스택",
+      "type": "select",
+      "default": "nextjs_ts",
+      "options": [
+        {
+          "value": "nextjs_ts",
+          "label": "Next.js (App Router) + React + TypeScript + Tailwind",
+          "prompt": "Next.js (App Router) + React + TypeScript + Tailwind CSS (서버 Route Handler/Server Component에서 GenRank API 호출 및 캐싱)"
+        },
+        {
+          "value": "nextjs_db",
+          "label": "Next.js + TypeScript + 경량 DB/KV 스토리지",
+          "prompt": "Next.js (App Router) + TypeScript + Tailwind CSS + 서버 사이드 영속 캐시/스냅샷 저장소"
+        },
+        {
+          "value": "auto",
+          "label": "자동 추천 (배포 안정성·모바일 완성도 최우선)",
+          "prompt": "배포 URL에서 설정 오류 없이 즉시 동작하고 서버 사이드 API 키 은닉·캐싱이 확실한 모던 웹/앱 스택(권장: Next.js App Router + TypeScript + Tailwind CSS)"
+        }
+      ]
+    },
+    {
+      "id": "domain",
+      "label": "문제 영역·도메인",
+      "type": "select",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "자동 발굴 (타 참가작과 안 겹치는 블루오션)",
+          "prompt": "일반적인 마케팅 대시보드를 피해, 심사위원이 '이런 일상/업무 문제에 GenRank 데이터를 이렇게 엮다니!' 하고 놀랄 구체적이고 비경쟁적인 블루오션 도메인을 직접 발굴"
+        },
+        {
+          "value": "consumer_life",
+          "label": "일상 소비·구독·금융 선택",
+          "prompt": "개인이 지갑을 열기 직전(구독, 금융/결제, 가전, 쇼핑) AI 추천 편향이 내 지출과 선택을 어떻게 바꾸는지 체감하는 소비 의사결정 영역"
+        },
+        {
+          "value": "local_store",
+          "label": "동네 매장·자영업·로컬 상권",
+          "prompt": "동네 사장님·로컬 브랜드 운영자가 네이버/구글 AI 검색과 챗봇 추천에서 우리 가게가 왜 뜨거나 밀리는지 파악하고 오늘 당장 행동할 수 있는 로컬 실전 영역"
+        },
+        {
+          "value": "career_tech",
+          "label": "구직·이직·개발/업무 툴 선택",
+          "prompt": "개발자·기획자·구직자가 기술 스택, SaaS 도구, 기업/서비스 평판을 고를 때 AI 모델별 시각차와 주간 모멘텀을 교차 검증하는 커리어·생산성 영역"
+        },
+        {
+          "value": "creator_content",
+          "label": "크리에이터·에디터·콘텐츠 기획",
+          "prompt": "유튜버·블로거·뉴스레터 작가가 AI 인용 출처(유튜브·블로그·뉴스·커뮤니티)와 급상승 순위 변동을 역추적해 '이번 주 터질 콘텐츠 기획안'을 뽑는 영역"
+        },
+        {
+          "value": "travel_dining",
+          "label": "여행·외식·주말 코스 설계",
+          "prompt": "여행자·모임 총무가 지역별·AI별로 엇갈리는 추천 장소/브랜드를 비교해 실패 없는 동선과 대안을 짜는 라이프스타일 영역"
+        },
+        {
+          "value": "health_habit",
+          "label": "건강 · 웰니스 · 수면 · 루틴 선택",
+          "prompt": "영양제, 운동 앱, 수면/멘탈케어 솔루션을 고르는 생활인이 AI별 추천 근거 출처(의학 뉴스 vs 광고 블로그)를 판별해 현명한 건강 결정을 내리는 영역"
+        },
+        {
+          "value": "education_learning",
+          "label": "학습 · 외국어 · 자격증 · 교육 코스 선택",
+          "prompt": "학생·직장인 학습자가 수많은 강의·학습 도구 중 실제 커뮤니티 검증과 AI 추천 추이가 일치하는 진짜 알짜 학습 도구를 고르는 영역"
+        },
+        {
+          "value": "b2b_workflow",
+          "label": "팀 협업 · 스타트업 의사결정 · 실무 자동화",
+          "prompt": "스타트업 대표·PM이 사내 도입 툴이나 파트너 솔루션을 선정할 때 글로벌/국내 AI 추천 격차와 근거 문서를 1장 품의서로 변환하는 B2B 실무 영역"
+        }
+      ]
+    },
+    {
+      "id": "fusion_angle",
+      "label": "독창성 비틀기 공식 (25점 핵심)",
+      "type": "select",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "자동 설계 (클리셰 완전 배제 + 이종 결합)",
+          "prompt": "흔한 순위표·브랜드 진단·검색창·챗봇을 완전히 배제하고, 아래 창발적 형식(일상 산출물 변환, 사용자 조건 시뮬레이션, 블라인드 대결, 역발상 사각지대 탐지) 중 가장 강렬한 1~2가지를 결합해 설계"
+        },
+        {
+          "value": "artifact_transform",
+          "label": "낯선 일상 포맷 변환 (영수증·처방전·성적표·계약서 등)",
+          "prompt": "랭킹 숫자를 그대로 보여주지 않고 영수증, 진단 처방전, 여행 티켓, 투자 명세서, 평행우주 일기장 같은 직관적인 실물 메타포 산출물로 변환"
+        },
+        {
+          "value": "user_simulation",
+          "label": "내 조건 입력 × GenRank 교차 시뮬레이터",
+          "prompt": "사용자의 실제 조건(예산, 지역, 주 사용 AI, 보유 채널, 취향)을 입력받아 GenRank 다차원 데이터와 교차 연산함으로써 혼자서는 절대 계산 못 할 맞춤형 판단을 도출"
+        },
+        {
+          "value": "blind_game",
+          "label": "블라인드 테스트·예측 챌린지·밸런스 게임",
+          "prompt": "사용자가 먼저 예측하거나 선택하게 한 뒤 실제 AI별·지역별·주차별 GenRank 결과와 대조해 인지 부조화와 자발적 공유 욕구를 터뜨리는 인터랙티브 실험/게임 형식"
+        },
+        {
+          "value": "action_generator",
+          "label": "실행 산출물 즉시 생성기 (브리프·체크리스트·실험안)",
+          "prompt": "데이터 분석에서 끝나지 않고 출처 비중·AI별 격차·순위 하락 신호를 근거로 지금 바로 실행할 원페이지 액션 플랜이나 콘텐츠 초안까지 즉시 만들어 주는 워크플로 도구"
+        },
+        {
+          "value": "divergence_radar",
+          "label": "역발상·AI 분열/유리왕관 탐지기",
+          "prompt": "'누가 1등인가' 대신 'AI끼리 가장 심하게 싸우는 격전지', '1위지만 신뢰구간이 불안한 유리왕관', '글로벌 LLM과 국내 포털 AI가 정반대로 말하는 역전 현상'을 해부"
+        }
+      ]
+    },
+    {
+      "id": "data_combo",
+      "label": "GenRank 데이터 결합 축 (20점 핵심)",
+      "type": "select",
+      "default": "all_four",
+      "options": [
+        {
+          "value": "all_four",
+          "label": "4대 축 전체 결합 (순위 변화 + AI별 차이 + 지역 + 출처)",
+          "prompt": "[순위 변화(주간 변동·추이)] + [AI 서비스별 차이(ChatGPT/Claude/Gemini/네이버/구글 등)] + [지역(국가·로컬 범위)] + [인용 출처(공식문서·블로그·뉴스·유튜브·커뮤니티)] 4가지 축을 모두 유기적으로 엮어 판단 근거로 사용"
+        },
+        {
+          "value": "delta_engine_source",
+          "label": "3축 결합: 순위 변화 + AI 서비스별 차이 + 인용 출처",
+          "prompt": "[주간 순위 변화] + [AI 서비스별 추천 차이] + [인용 출처 비중] 3가지 축을 결합해 '왜 특정 AI에서만 순위가 오르내렸는지' 원인과 행동을 도출"
+        },
+        {
+          "value": "engine_region_delta",
+          "label": "3축 결합: AI 서비스별 차이 + 지역별 차이 + 순위 변화",
+          "prompt": "[AI 서비스별 차이] + [지역/로컬 범위별 차이] + [주간 순위 변화] 3가지 축을 결합해 지역·플랫폼 간 온도차와 기회 구간을 포착"
+        },
+        {
+          "value": "engine_source",
+          "label": "2축 집중: AI 서비스별 차이 + 인용 출처 역설계",
+          "prompt": "[AI 서비스별 추천 격차]와 [인용 출처 데이터] 2가지 이상의 축을 깊게 교차 분석하여 단순 1위 나열을 넘어선 입체적 인사이트 제공"
+        },
+        {
+          "value": "delta_region",
+          "label": "2축 집중: 주간 순위 변화 모멘텀 + 지역 비교",
+          "prompt": "[주간 순위 변화/모멘텀]과 [지역별 격차] 2가지 이상의 축을 결합해 시간·공간에 따른 AI 추천 지형 변화를 포착"
+        }
+      ]
+    },
+    {
+      "id": "ui_theme_style",
+      "label": "UI 디자인 시스템 · 비주얼 무드",
+      "type": "select",
+      "default": "modern_saas_clean",
+      "options": [
+        {
+          "value": "modern_saas_clean",
+          "label": "토스·리니어(Linear)풍 직관적 모던 SaaS (고가독성 다크/라이트)",
+          "prompt": "여백과 타이포그래피 위계가 명확하고 첫눈에 핵심 숫자가 읽히는 토스/Linear 스타일 모던 클린 UI"
+        },
+        {
+          "value": "editorial_object",
+          "label": "영수증·티켓·처방전·신문 같은 실물 오브제 메타포 UI",
+          "prompt": "일반 웹 대시보드 느낌을 완전히 지우고 종이 질감 영수증, 탑승권, 진단 처방전, 매거진 지면처럼 소장·캡처하고 싶은 오브제 메타포 UI"
+        },
+        {
+          "value": "playful_gamified",
+          "label": "게이미피케이션 · 카드 대결 · 마이크로 인터랙션 강조 UI",
+          "prompt": "즉각적인 게이지 애니메이션, 결과 카드 뒤집기, 배지 획득처럼 손맛과 공유 쾌감이 살아있는 인터랙티브 게임형 UI"
+        },
+        {
+          "value": "bento_high_contrast",
+          "label": "애플풍 벤토 그리드(Bento Grid) & 고대비 비주얼 카드 UI",
+          "prompt": "핵심 지표와 인사이트가 정교한 Bento Grid 타일 구조로 배치되어 모바일과 데스크톱 모두 한 화면에 요약되는 고대비 카드 UI"
+        }
+      ]
+    },
+    {
+      "id": "mvp_scope",
+      "label": "구현 범위 · 서비스 밀도",
+      "type": "select",
+      "default": "full_deploy_ready",
+      "options": [
+        {
+          "value": "full_deploy_ready",
+          "label": "즉시 배포 완성형 MVP (핵심 E2E + 서버 캐싱 + 공유 카드 + 폴백)",
+          "prompt": "심사위원이 배포 URL을 열자마자 막힘없이 끝까지 체험하고 공유할 수 있는 무결점 프로덕션 MVP 범위"
+        },
+        {
+          "value": "viral_micro_tool",
+          "label": "30초 체험 · 초경량 바이럴 마이크로 툴 (단일 킬러 기능 집중)",
+          "prompt": "부가 메뉴를 과감히 덜어내고 단 하나의 강렬한 입력→변환→SNS 카드 공유 경험에 모든 완성도를 몰아넣은 초경량 바이럴 툴"
+        },
+        {
+          "value": "deep_action_workspace",
+          "label": "심층 분석 & 주간 비교·액션 리포트 내보내기 워크스페이스",
+          "prompt": "내 조건 북마크, 주차별 변동 비교, 실행 체크리스트(.md/클립보드) 내보내기까지 갖춘 실무 재방문형 워크스페이스"
+        }
+      ]
+    },
+    {
+      "id": "viral_hook",
+      "label": "확산·바이럴 장치 (20점 핵심)",
+      "type": "select",
+      "default": "share_card_url",
+      "options": [
+        {
+          "value": "share_card_url",
+          "label": "결과 요약 카드 이미지/클립보드 + 딥링크 URL 공유",
+          "prompt": "사용자별 분석/시뮬레이션 결과를 한 장의 시각 카드 및 쿼리 파라미터 딥링크 URL로 즉시 공유할 수 있게 만들고(카드 하단에 측정 주 + GenRank.com 출처 각인), 지인이 링크를 열면 바로 자기 조건으로도 해 보게 유도"
+        },
+        {
+          "value": "challenge_score",
+          "label": "점수/유형 판정 + SNS·커뮤니티 공유 문구 원클릭 복사",
+          "prompt": "사용자의 선택/진단 결과를 직관적인 유형이나 점수로 요약하고 X·스레드·블로그·단톡방에 바로 올릴 수 있는 훅 문구 + 결과 링크 원클릭 공유 기능 탑재"
+        },
+        {
+          "value": "embed_report",
+          "label": "공개 리포트 페이지 + GitHub/블로그 배지·임베드",
+          "prompt": "고유 URL을 가진 주간 스냅샷 리포트와 마크다운/HTML 배지 복사 기능을 제공해 블로거·개발자·실무자가 자기 글에 인용하며 자연스럽게 GenRank.com을 확산하도록 설계"
+        },
+        {
+          "value": "auto",
+          "label": "자동 설계 (서비스 특성에 맞는 최적 바이럴 루프)",
+          "prompt": "서비스의 핵심 경험 직후 사용자가 자발적으로 캡처하거나 링크를 공유하고 싶어지는 바이럴 루프와 공개 홍보 패키지(시연 영상·소개글)를 함께 설계"
+        }
+      ]
+    },
+    {
+      "id": "deploy_strategy",
+      "label": "배포·캐싱·보안 아키텍처 (20점 핵심)",
+      "type": "select",
+      "default": "vercel_resilient",
+      "options": [
+        {
+          "value": "vercel_resilient",
+          "label": "Vercel 배포 + 서버 전용 API 게이트웨이 + TTL 캐시 + 무중단 폴백",
+          "prompt": "Vercel 배포 기준, 서버 전용 Route Handler에서 GENRANK_API_KEY를 읽고(클라이언트·저장소 노출 0%), TTL 캐시 및 Rate-Limit 가드로 호출 한도를 방어하며, API 지연/오류/빈 결과 시에도 검증된 주간 스냅샷 폴백과 상태 배너로 화면이 절대 깨지지 않게 구현"
+        },
+        {
+          "value": "edge_kv",
+          "label": "Edge/Cloudflare 배포 + 서버 KV 캐시 + 폴백 아키텍처",
+          "prompt": "Edge 서버 런타임에서 환경변수 키를 격리하고 KV/캐시 스토리지로 주간 응답을 저장해 한도 초과를 원천 차단하며, 오류·지연·빈 결과에 대한 복원력 있는 UI를 완비"
+        }
+      ]
+    },
+    {
+      "id": "target_persona",
+      "label": "타깃 사용자와 상황 힌트 (선택 · 15점 핵심)",
+      "type": "text",
+      "multiline": false,
+      "default": "",
+      "empty_prompt": "별도 지정 없음 — '마케터'나 '누구나'처럼 넓은 표현을 절대 쓰지 말고, 실제로 존재하는 구체적 직군/생활인과 그 사람이 이 화면을 여는 정확한 순간·이유를 직접 정의해 주세요."
+    },
+    {
+      "id": "idea",
+      "label": "내 아이디어·추가 요구사항 (선택)",
+      "type": "text",
+      "multiline": true,
+      "default": "",
+      "empty_prompt": "따로 정한 초기 아이디어는 없습니다. 심사 기준 5개 항목 모두 '상' 등급을 받을 수 있는 가장 독창적이고 완결성 높은 아이디어를 제안해 주세요."
+    }
+  ],
+  "oneshot": {
+    "id": "oneshot",
+    "title": "⚡ 원샷 완성 프롬프트 (기획→구현→확산 한 번에)",
+    "badge": "원샷",
+    "target": "ai",
+    "file": "oneshot.md",
+    "description": "한 번의 프롬프트 요청으로 100점 루브릭 기반 기획 검증부터 서버 API 캐싱 아키텍처, 모바일 반응형 UI 구현, README 첫 문단, 시연 영상·홍보글까지 일괄 완수합니다.",
+    "inputs": []
+  },
+  "master": {
+    "id": "master",
+    "title": "🧭 대화형 올인원 프롬프트 (0~6단계 순차 진행)",
+    "badge": "올인원",
+    "target": "ai",
+    "file": "master_interactive.md",
+    "description": "프롬프트 하나를 붙여넣으면 AI가 0단계부터 6단계까지 한 단계씩 멈추며 사용자의 선택과 확인을 받아 끝까지 완성합니다.",
+    "inputs": []
+  },
+  "steps": [
+    {
+      "id": "landscape",
+      "order": 0,
+      "title": "0. 경쟁작 클리셰 감사 & 빈자리 발굴",
+      "badge": "단계 0",
+      "target": "ai",
+      "file": "steps/00_landscape_audit.md",
+      "description": "같은 대회 참가자들이 가장 많이 만들 흔한 함정(순위 대시보드·브랜드 진단·챗봇)을 먼저 발라내고, 심사위원 눈에 띄는 빈자리 기회 5개를 도출합니다.",
+      "inputs": []
+    },
+    {
+      "id": "concept",
+      "order": 1,
+      "title": "1. 독창적 기획안 3종 & 100점 루브릭 채점",
+      "badge": "단계 1",
+      "target": "ai",
+      "file": "steps/01_concept_pitch.md",
+      "description": "서로 완전히 다른 App/Web 기획안 3개를 도출하고, 공모전 공식 배점(25/20/20/20/15 = 100점)으로 냉정하게 채점해 우승 후보 1개를 고릅니다.",
+      "inputs": [
+        {
+          "id": "landscape_report",
+          "label": "0단계 결과 (클리셰 감사 & 빈자리 리포트)",
+          "optional": true,
+          "empty_prompt": "별도 0단계 리포트는 없습니다. 일반적인 AI 랭킹 대시보드·브랜드 진단·검색 래퍼·챗봇 클리셰를 스스로 배제하고 빈자리를 찾아 기획하세요."
+        }
+      ]
+    },
+    {
+      "id": "spec",
+      "order": 2,
+      "title": "2. 사용자·문제 정의 & GenRank 데이터 명세",
+      "badge": "단계 2",
+      "target": "ai",
+      "file": "steps/02_user_and_data_spec.md",
+      "description": "문제와 사용자(15점) + 데이터 활용(20점) 만점을 위해 README 첫 문단 1문장, 첫 화면 3초 메시지, GenRank 다차원 API 결합 수식과 출처 표기 규칙을 확정합니다.",
+      "inputs": [
+        {
+          "id": "chosen_concept",
+          "label": "1단계에서 선택한 기획안",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "order": 3,
+      "title": "3. 아키텍처·모바일 UX·보안/캐싱 설계",
+      "badge": "단계 3",
+      "target": "ai",
+      "file": "steps/03_architecture_ux.md",
+      "description": "완성도(20점) 만점을 위해 무설명 첫 화면 흐름, 모바일 반응형 레이아웃, 서버 전용 API 키 은닉, Rate-limit 캐싱, 오류/지연/빈 결과 폴백 상태를 설계합니다.",
+      "inputs": [
+        {
+          "id": "product_spec",
+          "label": "2단계 결과 (사용자·데이터 명세서)",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "tasks",
+      "order": 4,
+      "title": "4. 모듈별 구현 태스크 프롬프트 생성",
+      "badge": "단계 4",
+      "target": "ai",
+      "file": "steps/04_build_tasks.md",
+      "description": "설계서를 바탕으로 코딩 에이전트나 개발창에 하나씩 붙여넣어 바로 구현할 수 있는 '### TASK n' 단위 실행 프롬프트 목록을 생성합니다. ([태스크 분할기] 탭 연동)",
+      "inputs": [
+        {
+          "id": "architecture_doc",
+          "label": "3단계 결과 (아키텍처 & UX 설계서)",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "order": 5,
+      "title": "5. 100점 심사위원 냉정 감사 & 보완 패치",
+      "badge": "단계 5",
+      "target": "ai",
+      "file": "steps/05_rubric_audit.md",
+      "description": "실제 심사위원 기준으로 현재 구현/설계의 감점 요인('하'·'중' 등급 위험 요소)을 낱낱이 적발하고 즉시 고칠 수 있는 수정 지시문·코드를 출력합니다.",
+      "inputs": [
+        {
+          "id": "current_build",
+          "label": "현재 구현 요약, 코드 구조 또는 배포 화면 설명",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "launch",
+      "order": 6,
+      "title": "6. README·시연 영상·바이럴 확산 패키지",
+      "badge": "단계 6",
+      "target": "ai",
+      "file": "steps/06_readme_and_viral.md",
+      "description": "문제와 사용자(15점) 및 확산(20점) 만점을 위한 README.md 전문, 60~90초 시연 영상 컷별 스크립트, 커뮤니티/SNS 공개 소개글 3종을 완성합니다.",
+      "inputs": [
+        {
+          "id": "final_product_info",
+          "label": "완성된 서비스 요약 (배포 주소·핵심 기능·사용자 시나리오)",
+          "optional": false
+        }
+      ]
+    }
+  ]
+}

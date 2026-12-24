@@ -104,8 +104,8 @@ export function BeginnerVisualDiagram({
     },
     {
       need: "💻 웹사이트 · 앱 서비스 만들기",
-      packIds: ["app_web"],
-      flow: "100점 심사 기준으로 Claude Code · Cursor가 코딩까지 완성!",
+      packIds: ["app_web", "genrank_contest"],
+      flow: "원하는 앱을 한 줄로 적으면 Claude Code · Cursor가 코딩까지!",
       accent: isLight
         ? "border-indigo-300 bg-indigo-50 text-indigo-950"
         : "border-indigo-400/30 bg-indigo-950/20 text-indigo-100",
@@ -261,7 +261,7 @@ export function BeginnerVisualDiagram({
                   : "border-indigo-500/30 bg-indigo-950/30 text-indigo-200"
               }`}
             >
-              [맨 위] ① 만들 종류 7개 탭 &amp; ✨ 원클릭 예시 프리셋
+              [맨 위] ① 만들 종류 8개 탭 &amp; ✨ 원클릭 예시 프리셋
             </div>
             <div className="grid grid-cols-5 gap-2">
               <div
@@ -377,7 +377,13 @@ const WIZARD_BEGINNER_DESCRIPTIONS: Record<
   app_web: {
     badge: "코딩 AI 연동",
     easyTitle: "웹사이트 · 모바일 앱 서비스 기획 & 제작",
-    easySub: "공모전 100점 기준으로 기획부터 실제 작동하는 코드 구현 지시문까지 완성합니다.",
+    easySub: "예약 페이지, 가계부, 홈페이지 등 무엇이든 한 줄만 적으면 기획부터 코드 구현 지시문까지 만들어 줍니다.",
+    needsSecondStage: true,
+  },
+  genrank_contest: {
+    badge: "공모전 전용",
+    easyTitle: "GenRank 공모전 출품작 만들기",
+    easySub: "GenRank.com 데이터를 쓰는 앱을 공모전 심사 기준에 맞춰 기획하고 구현합니다.",
     needsSecondStage: true,
   },
 };

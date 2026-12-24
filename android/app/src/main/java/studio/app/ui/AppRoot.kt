@@ -144,7 +144,7 @@ private fun MainScaffold(vm: MainViewModel) {
                         }
                     },
                 )
-                // 7대 통합 카테고리 가로 선택 바
+                // 8대 통합 카테고리 가로 선택 바
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()

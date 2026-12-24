@@ -50,7 +50,7 @@ export default function PostCopyGuideModal({
 
   const isTextOnly = packId === "slogan" || packId === "naming";
   const isMusic = packId === "music";
-  const isAppWeb = packId === "app_web";
+  const isAppWeb = packId === "app_web" || packId === "genrank_contest";
   const isVideoOrAll =
     packId === "shortform" ||
     packId === "music_video" ||

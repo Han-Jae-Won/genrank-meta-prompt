@@ -17,7 +17,7 @@ class EngineParityTest {
     }
 
     @Test
-    fun matchesTypeScriptAndPythonForAll45Prompts() {
+    fun matchesTypeScriptAndPythonForAll54Prompts() {
         var checked = 0
         for (pack in engine.catalog.packs) {
             val mf = engine.manifest(pack.id)
@@ -30,7 +30,7 @@ class EngineParityTest {
                 checked++
             }
         }
-        assertEquals(45, checked)
+        assertEquals(54, checked)
     }
 
     @Test
