@@ -1,21 +1,22 @@
 # 통합 크리에이티브 & App·Web 메타 프롬프트 스튜디오
 
-**숏폼 · 뮤직비디오 · 음악(Suno/Udio) · 슬로건 · 네이밍 · 통합 브랜드 캠페인 · App/Web(100점 루브릭)** 제작을 하나로 통합한 **크로스플랫폼 메타 프롬프트 생성기**입니다.  
+**숏폼 · 뮤직비디오 · 음악(Suno/Udio) · 슬로건 · 네이밍 · 통합 브랜드 캠페인 · App/Web** 제작을 하나로 통합한 **크로스플랫폼 메타 프롬프트 생성기**입니다.  
 API 키 없이 **Next.js 웹 스튜디오**, **Python 데스크톱 GUI (PySide6)**, **Android 앱**, **CLI** 환경에서 동일한 `templates/`와 `.json` 작업 세션을 공유합니다.
 
 ---
 
-## 1. 지원하는 7대 통합 제작 카테고리
+## 1. 지원하는 8대 통합 제작 카테고리
 
 | 카테고리 | 타깃 생성 도구 | 핵심 생성 결과물 |
 |---|---|---|
 | **🌟 통합 올인원** (`brand_campaign`) | Claude/ChatGPT → Suno/Udio + Veo/Kling/Runway | 아이디어 한 줄로 **네이밍 → 대표 슬로건 → 테마송(`TRACK`) → 30초 숏폼/MV(`SHOT`)** 일괄 제작 |
-| **📱 숏폼·영상** (`shortform`) | Claude/ChatGPT → Veo / Kling / Runway / Sora | 세로 숏폼(9:16)부터 가로 시네마·공모전 필름(16:9·2.39:1)까지 첫 3초 훅, 고정 DNA, 위화감 0% 컷 프롬프트 |
-| **🎬 뮤직비디오** (`music_video`) | Claude/ChatGPT → Veo / Kling / Runway / Sora | 아티스트·공간 영문 DNA 고정, 곡 구간별(Intro~Chorus) 비트 싱크 타임라인, 시네마틱 컷 프롬프트 |
+| **📱 숏폼·영상** (`shortform`) | Claude/ChatGPT → Veo / Kling / Runway | 세로 숏폼(9:16)부터 가로 시네마·공모전 필름(16:9·2.39:1)까지 첫 3초 훅, 고정 DNA, 위화감 0% 컷 프롬프트 |
+| **🎬 뮤직비디오** (`music_video`) | Claude/ChatGPT → Veo / Kling / Runway | 아티스트·공간 영문 DNA 고정, 곡 구간별(Intro~Chorus) 비트 싱크 타임라인, 시네마틱 컷 프롬프트 |
 | **🎵 음악·작곡** (`music`) | Claude/ChatGPT → Suno AI / Udio | `[Intro][Verse][Chorus]` 구조 메타태그 가사 + 아티스트 실명 배제 150자 영문 Style 태그 3버전 |
 | **💬 슬로건·카피** (`slogan`) | Claude / ChatGPT | '혁신·최고' 등 진부한 AI 추상어 원천 금지, 5대 카피 공식 15선 + 경쟁사 로고 치환 검증 + 매체별 카피 키트 |
 | **🏷️ 네이밍** (`naming`) | Claude / ChatGPT | 4대 조어 전략 16선 + 전화 발음·검색 고유성·도메인·상표 식별력 5중 검증 TOP 3 + 브랜드 스토리 |
-| **💻 App·Web** (`app_web`) | Claude Code / Antigravity / Cursor / ChatGPT | GenRank 100점 심사 루브릭(독창성 25·데이터 20·확산 20·완성도 20·사용자 15) 강제 기획~구현~확산 키트 |
+| **💻 App·Web** (`app_web`) | Claude Code / Antigravity / Cursor / ChatGPT | 아이디어 한 줄로 어떤 웹사이트·앱이든 기획~설계~구현~배포 안내 (문제 25·사용성 25·완성도 20·보안 15·차별성 15 점검) |
+| **🏆 GenRank 공모전** (`genrank_contest`) | Claude Code / Antigravity / Cursor / ChatGPT | GenRank.com 데이터를 쓰는 공모전 출품작 전용. 심사 루브릭(독창성 25·데이터 20·확산 20·완성도 20·사용자 15) 기반 기획~구현~확산 키트 |
 
 ---
 
@@ -26,7 +27,7 @@ API 키 없이 **Next.js 웹 스튜디오**, **Python 데스크톱 GUI (PySide6)
 - **✨ 쉬운 3클릭 모드 & 활성 프리셋 · 내 프리셋 저장**: 핵심 3항목과 추천 프리셋만 보여 주어 클릭 3번으로 전문가급 프롬프트를 완성하며, 자주 쓰는 설정은 **`[+ 내 프리셋 저장]`** 으로 등록해 원클릭 재사용할 수 있습니다.
 - **📁 다중 작업 슬롯 & 🔗 URL 설정 공유 링크**: 브라우저 내에서 여러 캠페인/아이디어를 슬롯별로 분리·복제하여 비교 작업할 수 있고, **`[설정 링크 공유]`** 버튼으로 현재 카테고리·옵션을 URL 링크 하나로 팀원에게 공유할 수 있습니다.
 - **👁️ 구조화 하이라이트 뷰어 & ✏️ 직접 다듬기 · 토큰 계산**: 긴 프롬프트의 섹션 구조를 정리해 보여주고 내가 입력한 조건이 반영된 위치를 실시간 하이라이트하며, 예상 토큰 수 표시 및 잠금 해제 직접 수정(원본 복원 지원)을 제공합니다.
-- **🚀 복사 + 타깃 AI 원클릭 런처**: 프롬프트 복사와 동시에 Claude / ChatGPT / Gemini 새 탭을 바로 열거나, 분할 도우미에서 Suno / Udio / Google Flow(Veo) / Kling / Runway / Sora 생성 창으로 즉시 연결합니다.
+- **🚀 복사 + 타깃 AI 원클릭 런처**: 프롬프트 복사와 동시에 Claude / ChatGPT / Gemini 새 탭을 바로 열거나, 분할 도우미에서 Suno / Udio / Google Flow(Veo) / Kling / Runway 생성 창으로 즉시 연결합니다.
 - **🧩 고도화된 블록 분할 도우미 (`SHOT` / `TRACK` / `OPTION` / `TASK`)**:
   - **Suno/Udio 칸별 개별 복사**: `TRACK` 블록 선택 시 **`[🎵 Style 태그만 복사]`** 와 **`[🎤 가사(Lyrics)만 복사]`** 버튼을 분리 제공합니다.
   - **`EDIT:` / `NOTE:` 시각 카드 분리 & 자막 추출**: 클립보드 복사 시 자동 제외되는 편집/자막 지시를 별도 카드로 분리 표시하고, **`[🎬 자막 큐시트(.md)]`** 및 **`[💬 .srt 자막]`** 파일로 즉시 내려받을 수 있습니다.

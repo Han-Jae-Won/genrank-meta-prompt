@@ -160,8 +160,12 @@ const PACK_VARIABLE_PLACEHOLDERS: Record<string, string> = {
   "naming:avoid_elements":
     "예: '빛/온(On)' 느낌 포함 희망, '-토피아 / -랩 / 스마트-' 같은 흔한 접미사는 제외",
   "app_web:target_persona":
-    "예: 배달앱 광고비 효율이 떨어져 고민 중인 창업 2년 차 동네 디저트 카페 사장님이 월요일 오전에 여는 상황",
+    "예: 예약 전화를 자주 놓치는 1인 미용실 사장님이 시술 사이에 휴대폰으로 확인하는 상황",
   "app_web:idea":
+    "예: 지출을 3초 안에 적고 이번 달에 얼마나 더 쓸 수 있는지 보여 주는 가계부 앱 (비워 두면 AI가 아이디어 3개를 비교해 추천)",
+  "genrank_contest:target_persona":
+    "예: 배달앱 광고비 효율이 떨어져 고민 중인 창업 2년 차 동네 디저트 카페 사장님이 월요일 오전에 여는 상황",
+  "genrank_contest:idea":
     "예: 내 월간 구독 결제 내역을 넣으면 AI 모델별 추천 편향 영수증으로 변환해 숨은 대체재를 찾아주는 웹앱",
 };
 
@@ -246,16 +250,10 @@ const GENERATOR_URLS: Record<string, AiLauncherTarget> = {
     url: "https://app.runwayml.com/",
     stage: "generator",
   },
-  sora: {
-    id: "sora",
-    label: "OpenAI Sora 열기",
-    url: "https://sora.chatgpt.com/",
-    stage: "generator",
-  },
 };
 
 /**
- * 현재 카테고리에서 선택된 2차 생성 도구(Suno/Udio/Veo/Kling/Runway/Sora) 바로가기 목록 추출
+ * 현재 카테고리에서 선택된 2차 생성 도구(Suno/Udio/Veo/Kling/Runway) 바로가기 목록 추출
  */
 export function getActiveGeneratorLaunchers(
   values: Record<string, string>
@@ -339,6 +337,49 @@ export function createInitialWorkspaceStore(
     ],
     customPresets: {},
   };
+}
+
+/** 공유 링크를 새 작업방에 열어 받는 사람의 기존 작업을 보존한다. */
+export function openShareTokenInNewSlot(
+  token: string,
+  store: WorkspaceStore,
+  suite: MultiPackSuiteBundle
+): { store: WorkspaceStore; packId: string } {
+  const { session, packId } = applyShareTokenToSession(
+    token,
+    createDefaultUnifiedSession(suite),
+    suite
+  );
+  const packName =
+    suite.catalog.packs.find((p) => p.id === packId)?.name ?? packId;
+  const now = Date.now();
+  const slot: WorkspaceSlot = {
+    id: `slot_shared_${now}`,
+    name: `공유받은 ${packName}`,
+    updatedAt: now,
+    session,
+  };
+  return {
+    store: { ...store, activeSlotId: slot.id, slots: [...store.slots, slot] },
+    packId,
+  };
+}
+
+/** 예전에 저장한 프리셋에서 지금은 없는 항목과 선택지를 걸러낸다. */
+export function sanitizePresetValues(
+  manifest: Manifest,
+  values: Record<string, string>
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(values).filter(([id, value]) => {
+      const spec = manifest.variables.find((v) => v.id === id);
+      if (!spec) return false;
+      return (
+        spec.type !== "select" ||
+        (spec.options ?? []).some((o) => o.value === value)
+      );
+    })
+  );
 }
 
 export interface MusicToMvBridgeResult {
@@ -870,7 +911,7 @@ export function computeBeginnerJourney(params: {
       shortLabel:
         packId === "music"
           ? "④ 노래 만들기 (Suno)"
-          : packId === "app_web"
+          : packId === "app_web" || packId === "genrank_contest"
             ? "④ 코드 만들기"
             : "④ 장면별 영상 만들기",
       status: isAllComplete

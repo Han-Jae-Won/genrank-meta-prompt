@@ -64,7 +64,7 @@ export function runCli(argv: string[]): number {
       console.log(
         [
           "사용법: npm run render -- [--pack 팩ID] [단계ID] [--set 변수=값] [--input 입력ID=파일경로] [--all] [--out 폴더]",
-          "팩ID: brand_campaign(기본), shortform, music_video, music, slogan, naming, app_web",
+          "팩ID: brand_campaign(기본), shortform, music_video, music, slogan, naming, app_web, genrank_contest",
         ].join("\n")
       );
       return 0;

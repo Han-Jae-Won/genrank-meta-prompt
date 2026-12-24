@@ -113,8 +113,7 @@
       "options": [
         {"value": "veo", "label": "Google Veo (네이티브 대사·오디오 + 8초 시네마틱)", "prompt": "Google Veo (영문 시각 묘사 + 자연스러운 대사 및 현장 오디오 동시 생성, 8초 단위 컷)"},
         {"value": "kling", "label": "Kling AI (역동적 인물 모션 + 감정 연기 강점)", "prompt": "Kling AI (피사체 물리 움직임, 세밀한 표정 변화, 시작→끝 모션 궤적 중심 5~8초 프롬프트)"},
-        {"value": "runway", "label": "Runway Gen-3/Gen-4 (카메라 워킹·스타일 연출)", "prompt": "Runway (명확한 카메라 렌즈·무빙 지시어 + 조명·질감 스타일 중심 5~10초 프롬프트)"},
-        {"value": "sora", "label": "OpenAI Sora (복합 공간·물리 세계 시뮬레이션)", "prompt": "OpenAI Sora (공간 깊이감, 빛의 반사, 환경 상호작용이 살아있는 시네마틱 서술형 프롬프트)"}
+        {"value": "runway", "label": "Runway Gen-3/Gen-4 (카메라 워킹·스타일 연출)", "prompt": "Runway (명확한 카메라 렌즈·무빙 지시어 + 조명·질감 스타일 중심 5~10초 프롬프트)"}
       ]
     },
     {

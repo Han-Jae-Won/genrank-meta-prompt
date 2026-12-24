@@ -75,7 +75,7 @@
       "default": "suno",
       "options": [
         {"value": "suno", "label": "Suno AI (Lyrics 메타태그 + 영문 Style 태그)", "prompt": "Suno AI Custom Mode"},
-        {"value": "udio", "label": "Udio (세부 사운드 프로덕션 영문 프롬프트)", "prompt": "Udio"}
+        {"value": "udio", "label": "Udio (다운로드 제한 있음 · 세부 사운드 프로덕션 영문 프롬프트)", "prompt": "Udio"}
       ]
     },
     {
@@ -86,8 +86,7 @@
       "options": [
         {"value": "veo", "label": "Google Veo (8초 시네마틱 + 네이티브 대사/사운드)", "prompt": "Google Veo"},
         {"value": "kling", "label": "Kling AI (역동적 인물 연기·모션)", "prompt": "Kling AI"},
-        {"value": "runway", "label": "Runway Gen-3/Gen-4 (감각적 카메라·스타일)", "prompt": "Runway"},
-        {"value": "sora", "label": "OpenAI Sora (복합 물리 공간 시네마틱)", "prompt": "OpenAI Sora"}
+        {"value": "runway", "label": "Runway Gen-3/Gen-4 (감각적 카메라·스타일)", "prompt": "Runway"}
       ]
     },
     {

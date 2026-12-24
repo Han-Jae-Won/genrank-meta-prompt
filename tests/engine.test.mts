@@ -27,7 +27,10 @@ import {
   estimateTokenCount,
   getActiveGeneratorLaunchers,
   getVariablePlaceholder,
+  createInitialWorkspaceStore,
   isPresetActive,
+  openShareTokenInNewSlot,
+  sanitizePresetValues,
 } from "../src/lib/studio-enhancements.ts";
 import {
   blockCleanPrompt,
@@ -42,8 +45,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TEMPLATES_DIR = path.resolve(__dirname, "..", "templates");
 const SUITE = loadSuiteBundleFromDisk(TEMPLATES_DIR);
 
-test("7개 전체 범용 카테고리(통합·숏폼/영상·뮤직비디오·음악·슬로건·네이밍·App/Web)가 미치환 자리표시자 없이 렌더링된다", () => {
-  assert.equal(SUITE.catalog.packs.length, 7);
+test("8개 전체 카테고리(통합·숏폼/영상·뮤직비디오·음악·슬로건·네이밍·App/Web·GenRank 공모전)가 미치환 자리표시자 없이 렌더링된다", () => {
+  assert.equal(SUITE.catalog.packs.length, 8);
   for (const packMeta of SUITE.catalog.packs) {
     const bundle = SUITE.packs[packMeta.id];
     assert.ok(bundle, `${packMeta.id} 번들 누락`);
@@ -513,4 +516,59 @@ test("잘못된 단계나 옵션 입력 시 RenderError가 발생한다", () => 
     () => renderPrompt(SUITE.packs.slogan, "oneshot", { tone: "invalid_tone" }),
     RenderError
   );
+});
+
+test("App·Web 주문서는 범용이고 GenRank 규칙은 공모전 카테고리에만 들어간다", () => {
+  const app = SUITE.packs.app_web;
+  for (const step of allPromptSteps(app.manifest)) {
+    const text = renderPrompt(app, step.id, { idea: "가계부 앱" });
+    assert.doesNotMatch(text, /genrank|심사위원|공모전/i, `app_web/${step.id}`);
+  }
+  for (const variable of app.manifest.variables) {
+    for (const opt of variable.options ?? []) {
+      assert.doesNotMatch(`${opt.label} ${opt.prompt}`, /genrank|심사위원|공모전/i);
+    }
+  }
+  assert.ok(renderPrompt(app, "oneshot", { idea: "가계부 앱" }).includes("가계부 앱"));
+  assert.match(renderPrompt(SUITE.packs.genrank_contest, "oneshot"), /GENRANK_API_KEY/);
+
+  const generic = evaluateUniversalQualityRubric({ packId: "app_web", values: {} });
+  assert.equal(generic.totalPoints, 100);
+  assert.doesNotMatch(JSON.stringify(generic), /genrank/i);
+  const contest = evaluateUniversalQualityRubric({
+    packId: "genrank_contest",
+    values: {},
+  });
+  assert.equal(contest.totalPoints, 100);
+  assert.match(JSON.stringify(contest), /GENRANK_API_KEY/);
+});
+
+test("공유 링크는 새 작업방에 열리고 기존 작업을 바꾸지 않는다", () => {
+  const mine = createDefaultUnifiedSession(SUITE);
+  mine.pack_states.music.values.theme = "내 작업";
+  const store = createInitialWorkspaceStore(SUITE, mine);
+  const theirs = createDefaultUnifiedSession(SUITE);
+  theirs.active_pack = "music";
+  theirs.pack_states.music.values.theme = "공유받은 주제";
+
+  const opened = openShareTokenInNewSlot(
+    encodeShareState(theirs, SUITE),
+    store,
+    SUITE
+  );
+  assert.equal(opened.store.slots.length, 2);
+  assert.deepEqual(opened.store.slots[0], store.slots[0]);
+  const active = opened.store.slots.find(
+    (s) => s.id === opened.store.activeSlotId
+  )!;
+  assert.equal(active.session.pack_states.music.values.theme, "공유받은 주제");
+});
+
+test("종료된 Sora는 선택지에 없고, Sora를 담은 예전 프리셋도 오류를 내지 않는다", () => {
+  assert.doesNotMatch(JSON.stringify([SUITE.catalog, SUITE.packs, SUITE.helpKb]), /sora/i);
+  const values = sanitizePresetValues(SUITE.packs.shortform.manifest, {
+    video_tool: "sora",
+    idea: "예전 아이디어",
+  });
+  assert.deepEqual(values, { idea: "예전 아이디어" });
 });

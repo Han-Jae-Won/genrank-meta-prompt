@@ -37,7 +37,6 @@ import {
   Share2,
   ShieldCheck,
   Sliders,
-  Smartphone,
   Sparkles,
   Subtitles,
   Sun,
@@ -78,7 +77,6 @@ import {
 import { evaluateUniversalQualityRubric } from "@/lib/rubric-checker";
 import {
   appendUniversalContestBooster,
-  applyShareTokenToSession,
   buildMusicToMvBridge,
   buildVideoToMusicOstBridge,
   collectUserHighlightTerms,
@@ -91,11 +89,14 @@ import {
   getActiveGeneratorLaunchers,
   getVariablePlaceholder,
   isPresetActive,
+  openShareTokenInNewSlot,
+  sanitizePresetValues,
   PRIMARY_LLM_LAUNCHERS,
   type UniversalContestBooster,
   type WorkspaceSlot,
   type WorkspaceStore,
 } from "@/lib/studio-enhancements";
+import { writeClipboardText } from "@/lib/clipboard";
 import {
   blockCleanPrompt,
   extractBlockNotes,
@@ -226,6 +227,19 @@ export default function PromptStudio({
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     toastTimerRef.current = setTimeout(() => setToastMsg(null), 3500);
   }, []);
+
+  const copyText = useCallback(
+    async (text: string): Promise<boolean> => {
+      const copied = await writeClipboardText(text);
+      if (!copied) {
+        showToast(
+          "⚠️ 브라우저가 복사를 막았습니다. 내용을 길게 누르거나 드래그해 직접 복사해 주세요."
+        );
+      }
+      return copied;
+    },
+    [showToast]
+  );
 
   // 현재 활성 슬롯 & 세션 도출
   const activeSlot: WorkspaceSlot = useMemo(() => {
@@ -366,23 +380,14 @@ export default function PromptStudio({
       const shareToken = params.get("share");
       if (shareToken) {
         try {
-          const targetSlot =
-            initialStore.slots.find(
-              (s) => s.id === initialStore!.activeSlotId
-            ) ?? initialStore.slots[0];
-          const { session: sharedSession, packId } = applyShareTokenToSession(
+          // 기존 작업을 덮어쓰지 않도록 항상 새 작업방에 연다.
+          const opened = openShareTokenInNewSlot(
             shareToken,
-            targetSlot.session,
+            initialStore,
             suite
           );
-          initialStore = {
-            ...initialStore,
-            slots: initialStore.slots.map((s) =>
-              s.id === targetSlot.id
-                ? { ...s, updatedAt: Date.now(), session: sharedSession }
-                : s
-            ),
-          };
+          const { packId } = opened;
+          initialStore = opened.store;
           params.delete("share");
           const cleanQuery = params.toString();
           const cleanUrl =
@@ -393,7 +398,9 @@ export default function PromptStudio({
           const packLabel =
             suite.catalog.packs.find((p) => p.id === packId)?.name ?? packId;
           setTimeout(() => {
-            showToast(`🔗 공유 링크에서 [${packLabel}] 설정을 불러왔습니다!`);
+            showToast(
+              `🔗 공유받은 [${packLabel}] 설정을 새 작업방에 열었습니다. 기존 작업은 그대로 있습니다.`
+            );
           }, 120);
         } catch {
           setTimeout(() => {
@@ -444,7 +451,7 @@ export default function PromptStudio({
       }
     }, 300);
     return () => clearTimeout(timer);
-  }, [workspace, session, hydrated]);
+  }, [workspace, session, contestBooster, hydrated]);
 
   // 스크롤 감지 → 스티키 헤더 자동 축소(Compact)
   useEffect(() => {
@@ -800,7 +807,7 @@ export default function PromptStudio({
           ...prev.pack_states[activePackId],
           values: {
             ...prev.pack_states[activePackId].values,
-            ...preset.values,
+            ...sanitizePresetValues(activeManifest, preset.values),
           },
         },
       },
@@ -1056,7 +1063,7 @@ export default function PromptStudio({
     try {
       const token = encodeShareState(session, suite);
       const url = `${window.location.origin}${window.location.pathname}?share=${token}`;
-      await navigator.clipboard.writeText(url);
+      if (!(await copyText(url))) return;
       showToast("🔗 현재 프롬프트 설정 공유 링크를 클립보드에 복사했습니다!");
     } catch {
       showToast("공유 링크 생성 중 오류가 발생했습니다.");
@@ -1074,7 +1081,7 @@ export default function PromptStudio({
 
   const handleCopyPrompt = useCallback(async () => {
     if (!renderedResult.ok && customPromptDraft === null) return;
-    await navigator.clipboard.writeText(finalPromptText);
+    if (!(await copyText(finalPromptText))) return;
     setCopiedSteps((prev) => ({
       ...prev,
       [`${activePackId}:${activeStep.id}`]: true,
@@ -1095,11 +1102,12 @@ export default function PromptStudio({
     wizardMode,
     postCopyAutoDisabled,
     showToast,
+    copyText,
   ]);
 
   const handleCopyAndLaunchAi = async (label: string, url: string) => {
     if (!renderedResult.ok && customPromptDraft === null) return;
-    await navigator.clipboard.writeText(finalPromptText);
+    if (!(await copyText(finalPromptText))) return;
     setCopiedSteps((prev) => ({
       ...prev,
       [`${activePackId}:${activeStep.id}`]: true,
@@ -1174,7 +1182,7 @@ export default function PromptStudio({
   const handleResetCurrentPack = () => {
     if (
       !window.confirm(
-        `[${activePackMeta.name}] 카테고리의 입력값만 기본값으로 초기화할까요?\n(다른 6개 카테고리의 작업 내용은 안전하게 유지됩니다.)`
+        `[${activePackMeta.name}] 카테고리의 입력값만 기본값으로 초기화할까요?\n(다른 카테고리의 작업 내용은 안전하게 유지됩니다.)`
       )
     ) {
       return;
@@ -1203,7 +1211,7 @@ export default function PromptStudio({
   const handleResetAllPacks = () => {
     if (
       !window.confirm(
-        `현재 슬롯('${activeSlot.name}')의 7개 카테고리 입력 내용을 모두 초기화할까요?`
+        `현재 슬롯('${activeSlot.name}')의 모든 카테고리 입력 내용을 초기화할까요?`
       )
     ) {
       return;
@@ -1330,7 +1338,7 @@ export default function PromptStudio({
     async (advance: boolean) => {
       const block = parsedBlocks[safeBlockIdx];
       if (!block) return;
-      await navigator.clipboard.writeText(blockCleanPrompt(block));
+      if (!(await copyText(blockCleanPrompt(block)))) return;
       markCurrentBlockDone(safeBlockIdx);
 
       if (advance && safeBlockIdx + 1 < parsedBlocks.length) {
@@ -1340,7 +1348,7 @@ export default function PromptStudio({
         showToast(`${block.title} 복사 완료! (EDIT/NOTE 메모 자동 제외됨)`);
       }
     },
-    [parsedBlocks, safeBlockIdx, markCurrentBlockDone, showToast]
+    [parsedBlocks, safeBlockIdx, markCurrentBlockDone, showToast, copyText]
   );
 
   const copyTrackPart = async (part: "style" | "lyrics") => {
@@ -1348,7 +1356,7 @@ export default function PromptStudio({
     const text =
       part === "style" ? currentTrackParts.style : currentTrackParts.lyrics;
     if (!text) return;
-    await navigator.clipboard.writeText(text);
+    if (!(await copyText(text))) return;
 
     const key = `${activePackId}:${safeBlockIdx}`;
     const prevPartState = copiedTrackParts[key] ?? {};
@@ -1368,24 +1376,6 @@ export default function PromptStudio({
         ? `🎵 [${currentBlock.title}] Style 태그 복사 완료! 이어서 가사(Lyrics)도 복사해 Suno에 넣으세요.`
         : `🎤 [${currentBlock.title}] 가사(Lyrics) 복사 완료! Suno의 Lyrics 칸에 붙여넣고 Create를 누르세요.`
     );
-  };
-
-  const handleApkDownloadClick = async (
-    e: React.MouseEvent<HTMLAnchorElement>
-  ) => {
-    try {
-      const res = await fetch("/downloads/creative-prompt-studio-1.0.apk", {
-        method: "HEAD",
-      });
-      if (!res.ok) {
-        e.preventDefault();
-        showToast(
-          "현재 배포 환경에 APK 바이너리가 포함되어 있지 않습니다. 로컬 android 폴더 빌드 또는 프로덕션 배포본을 확인해 주세요."
-        );
-      }
-    } catch {
-      // 오프라인 등에서는 기본 링크 동작 허용
-    }
   };
 
   // 도움말 모달 열릴 때 검색창 자동 포커스
@@ -1661,23 +1651,6 @@ export default function PromptStudio({
                   {isLight ? "다크" : "라이트"}
                 </span>
               </button>
-
-              {!isScrolled && (
-                <a
-                  href="/downloads/creative-prompt-studio-1.0.apk"
-                  download="creative-prompt-studio-1.0.apk"
-                  onClick={handleApkDownloadClick}
-                  title="Android 스마트폰용 설치 파일(.apk) 다운로드"
-                  className={`hidden sm:inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
-                    isLight
-                      ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-                      : "border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25"
-                  }`}
-                >
-                  <Smartphone className="h-3.5 w-3.5" />
-                  <span className="hidden xl:inline">Android(.apk)</span>
-                </a>
-              )}
 
               <button
                 type="button"
@@ -1982,7 +1955,7 @@ export default function PromptStudio({
             <button
               type="button"
               onClick={handleResetAllPacks}
-              title="현재 슬롯의 7개 카테고리를 모두 초기화합니다"
+              title="현재 슬롯의 모든 카테고리를 초기화합니다"
               className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
                 isLight
                   ? "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
@@ -3480,7 +3453,7 @@ export default function PromptStudio({
                   </div>
                 </div>
 
-                {/* 2차 생성 AI 바로가기 바 (Suno / Udio / Veo / Kling / Runway / Sora) */}
+                {/* 2차 생성 AI 바로가기 바 (Suno / Udio / Veo / Kling / Runway) */}
                 {activeGeneratorLaunchers.length > 0 && (
                   <div
                     className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs ${
